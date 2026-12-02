@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SERENIA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#17233c; --muted:#748096; --green:#38ad79; --green-dark:#20885a;
+      --yellow:#e4ad32; --red:#e65a67; --paper:#f5f7fb; --line:#e8ecf3;
+      --white:#fff; --shadow:0 12px 35px rgba(32,50,86,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .login-screen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 75% 20%,rgba(91,203,151,.22),transparent 28%),linear-gradient(135deg,#eef5f1,#f7f9fc)}
+    .login-screen.hidden{display:none}
+    .login-box{width:min(920px,100%);min-height:560px;background:white;border-radius:28px;box-shadow:0 28px 80px rgba(39,71,59,.16);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+    .login-side{padding:60px 54px;background:linear-gradient(145deg,#1b2a28,#285d48);color:white;display:flex;flex-direction:column}
+    .login-side .login-logo{font-family:Manrope,sans-serif;font-size:46px;font-weight:800;letter-spacing:-1px;background:linear-gradient(90deg,#76dfac,#eaf7f0);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .login-side h2{font-family:Manrope,sans-serif;font-size:30px;margin:auto 0 12px}
+    .login-side p{color:rgba(255,255,255,.68);line-height:1.7;margin:0}
+    .login-form{padding:58px 52px;display:flex;flex-direction:column;justify-content:center}
+    .login-form h1{font-family:Manrope,sans-serif;margin:0 0 6px;font-size:28px}
+    .login-form>p{color:var(--muted);margin:0 0 28px}
+    .login-form .field input{height:48px}
+    .login-error{min-height:20px;color:var(--red);font-size:12px}
+    .role-hint{margin-top:16px;padding:12px;border-radius:11px;background:#f5f7fb;color:var(--muted);font-size:11px;line-height:1.7}
+    .brand-name{font-family:Manrope,sans-serif;font-weight:800;background:linear-gradient(90deg,#38ad79,#17233c);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .app{min-height:100vh;display:grid;grid-template-columns:236px 1fr}
+    .sidebar{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);padding:28px 20px;display:flex;flex-direction:column;z-index:20}
+    .brand{display:flex;align-items:center;gap:11px;margin:0 8px 38px;font-family:Manrope,sans-serif;font-size:21px;font-weight:800}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#63c99a,#24966a);display:grid;place-items:center;color:white;box-shadow:0 8px 18px rgba(56,173,121,.25)}
+    .brand-mark svg{width:21px}
+    .nav{display:grid;gap:7px}
+    .nav button{border:0;background:transparent;color:#7b8497;border-radius:11px;padding:12px 13px;text-align:left;display:flex;align-items:center;gap:11px;font-weight:600}
+    .nav button.active{background:#edf7f2;color:var(--green-dark)}
+    .nav svg{width:19px;height:19px}
+    .sidebar-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+    main{padding:26px 34px 40px;overflow:hidden}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+    .topbar h1{font-family:Manrope,sans-serif;font-size:28px;margin:0 0 3px}
+    .topbar p{margin:0;color:var(--muted)}
+    .profile{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:14px;padding:7px 10px 7px 8px}
+    .avatar{width:38px;height:38px;border-radius:10px;background:#d7efe3;display:grid;place-items:center;font-weight:800;color:var(--green-dark)}
+    .profile strong,.profile span{display:block}.profile strong{font-size:13px}.profile span{font-size:11px;color:var(--muted)}
+    .logout-btn{border:0;border-radius:9px;background:#f1f4f8;color:#647087;padding:8px 10px;font-size:12px;font-weight:700}
+    .profile-wrap{display:flex;align-items:center;gap:8px}
+    .view{display:none}.view.active{display:block}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .card{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+    .card-head h2{font-family:Manrope,sans-serif;font-size:16px;margin:0}
+    .card-head small{color:var(--muted)}
+    .noise-card{min-height:440px}
+    .noise-body{display:flex;align-items:center;justify-content:center;gap:28px;padding:18px 22px 22px}
+    .meter-wrap{position:relative;width:190px;height:330px}
+    .meter-shell{position:absolute;inset:0;border-radius:95px 95px 24px 24px;border:10px solid #edf1f6;border-bottom-width:16px;overflow:hidden;background:#f9fafc;box-shadow:inset 0 0 0 2px #dde4ee}
+    .meter-ticks{position:absolute;inset:18px 16px 20px 16px;z-index:3;border-radius:80px 80px 16px 16px}
+    .tick{position:absolute;right:0;width:24px;border-top:2px solid rgba(23,35,60,.24)}
+    .tick span{position:absolute;right:30px;top:-8px;font-size:11px;font-weight:700;color:#657087}
+    .tick:nth-child(1){top:0}.tick:nth-child(2){top:16.66%}.tick:nth-child(3){top:33.33%}.tick:nth-child(4){top:50%}.tick:nth-child(5){top:66.66%}.tick:nth-child(6){top:83.33%}.tick:nth-child(7){top:100%}
+    .meter-fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(to top,#38ad79 0%,#85c96d 55%,#e4ad32 70%,#e65a67 100%);transition:height .18s ease,background .25s;z-index:1}
+    .meter-gloss{position:absolute;inset:0;z-index:2;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.28),transparent 25%,rgba(255,255,255,.12) 70%,rgba(255,255,255,.24))}
+    .db-readout{text-align:center;min-width:150px}
+    .db-readout strong{display:block;font-family:Manrope,sans-serif;font-size:58px;line-height:1}
+    .db-readout span{color:var(--muted);font-weight:700}
+    .status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:18px;border-radius:99px;padding:9px 14px;font-weight:800;font-size:13px}
+    .status-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+    .status-tenang{background:#eaf7f1;color:var(--green-dark)}
+    .status-berisik{background:#fff6dc;color:#a97a10}
+    .status-ribut{background:#fdecef;color:#b53a48}
+    .mic-btn{margin-top:14px;border:0;border-radius:12px;background:var(--ink);color:white;padding:11px 16px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+    .mic-btn:disabled{opacity:.55}
+    .side-stack{display:grid;gap:18px}
+    .balance-card{background:linear-gradient(135deg,#1b6d55,#2d9c70);color:white;padding:20px;min-height:138px}
+    .balance-card .card-label{font-size:12px;opacity:.75}.balance-card strong{display:block;font-family:Manrope,sans-serif;font-size:28px;margin:9px 0 13px}
+    .balance-row{display:flex;gap:12px}.balance-row div{flex:1;border-top:1px solid rgba(255,255,255,.25);padding-top:9px}.balance-row small{display:block;opacity:.75}.balance-row b{font-size:14px}
+    .task-mini{min-height:284px}.task-mini-list{padding:10px 16px}.mini-task{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f3f7}.mini-task:last-child{border:0}.mini-task input{accent-color:var(--green);width:17px;height:17px}.mini-task span{flex:1;font-size:13px}.mini-task.done span{text-decoration:line-through;color:#9aa3b3}.mini-task small{color:var(--muted);font-size:10px}
+    .action-row{display:flex;gap:10px}.primary-btn{border:0;border-radius:11px;background:var(--green);color:white;padding:10px 14px;font-weight:700}.ghost-btn{border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);padding:9px 12px;font-weight:700}
+    .section-card{margin-top:18px}.toolbar{display:flex;gap:10px;align-items:center}.toolbar input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:260px}
+    .task-layout{display:grid;grid-template-columns:1fr 300px}.task-list{padding:8px 20px}.task-item{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f2f6}.task-item:last-child{border:0}.check{width:20px;height:20px;border:2px solid #bdc6d4;border-radius:6px;background:white}.check.checked{background:var(--green);border-color:var(--green);position:relative}.check.checked:after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}.task-info strong{display:block;font-size:14px}.task-info small{color:var(--muted)}.completed-panel{border-left:1px solid var(--line);padding:16px 18px}.completed-panel h3{font-size:14px;margin:4px 0 12px}.completed-item{padding:9px 10px;margin-bottom:7px;border-radius:9px;background:#eef8f3;color:#557064;font-size:12px}
+    .inline-task-form{display:flex;gap:10px;padding:14px 20px 6px}.inline-task-form input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+    .finance-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-family:Manrope,sans-serif;font-size:21px;margin-top:7px}.stat.in strong{color:var(--green-dark)}.stat.out strong{color:var(--red)}
+    .finance-layout{display:grid;grid-template-columns:320px 1fr;gap:18px}.form-card{padding:18px}.form-card h2{font-size:16px;margin:0 0 14px}.field{display:grid;gap:6px;margin-bottom:11px}.field label{font-size:12px;font-weight:700}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;width:100%}.field input:focus,.field textarea:focus{border-color:#86bea5}.full-btn{width:100%;margin-top:4px}
+    table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-size:11px;padding:11px 14px;border-bottom:1px solid var(--line)}td{padding:12px 14px;border-bottom:1px solid #f0f2f6;font-size:13px}.delete-btn{border:0;background:#fff0f1;color:#bc4552;border-radius:8px;padding:6px 8px}.income{color:var(--green-dark);font-weight:700}.expense{color:var(--red);font-weight:700}
+    .modal{position:fixed;inset:0;background:rgba(23,35,60,.35);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}.modal.open{display:flex}.modal-box{width:min(440px,calc(100% - 32px));background:white;border-radius:18px;padding:24px;text-align:center;box-shadow:0 25px 70px rgba(20,34,61,.25)}.modal-icon{width:58px;height:58px;border-radius:50%;background:#fdecef;color:var(--red);display:grid;place-items:center;margin:0 auto 12px;font-size:27px}.modal-box h2{font-family:Manrope,sans-serif;margin:8px 0}.modal-box p{color:var(--muted);margin:0 0 18px}.toast{position:fixed;right:24px;bottom:24px;background:white;border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;box-shadow:var(--shadow);font-size:13px;transform:translateY(80px);transition:.25s;z-index:200}.toast.show{transform:translateY(0)}
+    @media(max-width:980px){.app{grid-template-columns:78px 1fr}.sidebar{padding:24px 12px}.brand{margin-inline:auto}.brand span,.nav button span,.sidebar-foot{display:none}.nav button{justify-content:center}.grid,.task-layout,.finance-layout{grid-template-columns:1fr}.completed-panel{border-left:0;border-top:1px solid var(--line)}}
+    @media(max-width:700px){main{padding:20px 16px}.app{display:block}.sidebar{position:fixed;bottom:0;top:auto;width:100%;height:66px;border-right:0;border-top:1px solid var(--line);padding:8px}.brand,.sidebar-foot{display:none}.nav{grid-template-columns:repeat(4,1fr);height:100%}.nav button{padding:8px;justify-content:center}.nav button span{display:none}.topbar h1{font-size:22px}.profile{display:none}.noise-body{gap:12px}.meter-wrap{width:150px;height:290px}.db-readout strong{font-size:44px}.grid{gap:12px}.finance-summary{grid-template-columns:1fr}.toolbar input{width:160px}}
+    @media(max-width:720px){.login-box{grid-template-columns:1fr;min-height:auto}.login-side{display:none}.login-form{padding:38px 28px}}
+  </style>
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="login-side">
+        <div class="login-logo">SERENIA</div>
+        <h2>Kelas yang tenang,<br>belajar lebih fokus.</h2>
+        <p>Pantau suasana kelas, kelola tugas, dan catat kas dalam satu ruang kerja.</p>
+      </div>
+      <form class="login-form" id="loginForm">
+        <h1>Masuk ke SERENIA</h1>
+        <p>Gunakan akun kelas untuk melanjutkan.</p>
+        <div class="field"><label>Nama pengguna</label><input id="loginUser" autocomplete="username" required placeholder="Contoh: guru"></div>
+        <div class="field"><label>Kata sandi</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"></div>
+        <div class="login-error" id="loginError"></div>
+        <button class="primary-btn full-btn" type="submit">Masuk Sekarang</button>
+        <div class="role-hint"><b>Akun demo:</b><br>guru / guru123<br>bendahara / kas123<br>murid / murid123</div>
+      </form>
+    </div>
+  </div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14c2-5 6-8 11-9l5-2-1 5c-1 5-4 9-9 11l-6 1 2-6Z"/><path d="M9 15c2-3 4-5 7-7"/></svg>
+      </div><span class="brand-name">SERENIA</span></div>
+      <nav class="nav">
+        <button class="active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Beranda</span></button>
+        <button data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l2 2 4-5"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg><span>Tugas</span></button>
+        <button data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 10h5M7 15h4"/></svg><span>Kas Kelas</span></button>
+        <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 3a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 3h4l.4-3a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z"/></svg><span>Pengaturan</span></button>
+      </nav>
+      <div class="sidebar-foot">SERENIA v1.0<br>Kondisi kelas, tercatat.</div>
+    </aside>
+    <main>
+      <header class="topbar"><div><h1 id="pageTitle">Beranda</h1><p id="dateText"></p></div><div class="profile-wrap"><div class="profile"><div class="avatar">K</div><div><strong>Pengelola Kelas</strong><span>Administrator</span></div></div><button class="logout-btn" id="logoutBtn">Keluar</button></div></header>
+
+      <section id="dashboard" class="view active">
+        <div class="grid">
+          <div class="card noise-card">
+            <div class="card-head"><h2>Pendeteksi Kebisingan</h2><small id="micStatus">Microphone belum aktif</small></div>
+            <div class="noise-body">
+              <div class="meter-wrap">
+                <div class="meter-shell">
+                  <div class="meter-fill" id="meterFill"></div><div class="meter-gloss"></div>
+                  <div class="meter-ticks">
+                    <div class="tick" style="top:0"><span>85</span></div><div class="tick" style="top:16.66%"><span>75</span></div><div class="tick" style="top:33.33%"><span>60</span></div><div class="tick" style="top:50%"><span>50</span></div><div class="tick" style="top:66.66%"><span>35</span></div><div class="tick" style="top:83.33%"><span>20</span></div><div class="tick" style="top:100%"><span>0</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="db-readout"><strong id="dbValue">0</strong><span>dB</span><br><div class="status-pill status-tenang" id="statusPill"><i></i><b id="statusText">TENANG</b></div><br><button class="mic-btn" id="micBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Aktifkan Microphone</span></button></div>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="card balance-card"><div class="card-label">Saldo Kas Kelas</div><strong id="dashBalance">Rp 0</strong><div class="balance-row"><div><small>Pemasukan</small><b id="dashIncome">Rp 0</b></div><div><small>Pengeluaran</small><b id="dashExpense">Rp 0</b></div></div></div>
+            <div class="card task-mini"><div class="card-head"><h2>Daftar Tugas</h2><small id="taskCount">0 tugas</small></div><div class="task-mini-list" id="dashTasks"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tasks" class="view">
+        <div class="card"><div class="card-head"><h2>Pengelolaan Tugas</h2><button class="ghost-btn" id="clearCompleted">Hapus yang selesai</button></div>
+          <div class="task-layout">
+            <div>
+              <form class="inline-task-form" id="inlineTaskForm" style="display:none">
+                <input id="newTaskInput" required placeholder="Tulis tugas baru untuk siswa...">
+                <button class="primary-btn" type="submit">Tambah</button>
+              </form>
+              <div class="toolbar" style="padding:14px 20px 4px"><input id="taskSearch" placeholder="Cari nama atau kata dari tugas..." /></div>
+              <h3 style="font-size:13px;margin:10px 20px 0">Daftar Tugas</h3>
+              <div class="task-list" id="taskList"></div>
+            </div>
+            <aside class="completed-panel"><h3>Tugas Selesai</h3><div id="completedList"></div></aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="finance" class="view">
+        <div class="finance-summary"><div class="stat"><small>Saldo Saat Ini</small><strong id="financeBalance">Rp 0</strong></div><div class="stat in"><small>Total Pemasukan</small><strong id="financeIncome">Rp 0</strong></div><div class="stat out"><small>Total Pengeluaran</small><strong id="financeExpense">Rp 0</strong></div></div>
+        <div class="finance-layout"><form class="card form-card" id="financeForm"><h2>Catat Transaksi</h2><div class="field"><label>Keterangan</label><input id="cashDesc" required placeholder="Contoh: Iuran kelas"></div><div class="field"><label>Jenis Transaksi</label><select id="cashType"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="cashAmount" type="number" min="1" required placeholder="0"></div><div class="field"><label>Tanggal</label><input id="cashDate" type="date" required></div><button class="primary-btn full-btn" type="submit">Simpan Transaksi</button></form>
+          <div class="card"><div class="card-head"><h2>Riwayat Transaksi</h2><small id="transactionCount">0 transaksi</small></div><div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th></th></tr></thead><tbody id="cashTable"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="settings" class="view"><div class="card" style="padding:20px;max-width:620px"><div class="card-head" style="padding:0 0 14px"><h2>Pengaturan Pendeteksi</h2></div>      <div class="field"><label>Sensitivitas Mikrofon</label><select id="sensitivity"><option value="1">Normal (disarankan)</option><option value="1.15">Lebih Sensitif</option><option value="0.85">Kurang Sensitif</option></select></div>      <div class="field"><label>Ambang Hening (batas hijau)</label><input type="number" id="yellowThreshold" value="60" min="0" max="99"></div><div class="field"><label>Ambang Ribut (batas atas merah)</label><input type="number" id="redThreshold" value="75" min="1" max="100"></div><button class="primary-btn" id="saveSettings">Simpan Pengaturan</button></div></section>
+    </main>
+  </div>
+
+  <div class="modal" id="noiseModal"><div class="modal-box"><div class="modal-icon">!</div><h2>Kelas Mulai Ribut</h2><p id="modalDb">Tingkat suara telah melewati 75 dB.</p><button class="primary-btn" id="closeModal">Pahami</button></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+    const storage={get:k=>JSON.parse(localStorage.getItem(k)||"[]"),set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+    let tasks=storage.get("serenia_tasks"), cash=storage.get("serenia_cash");
+    let settings=JSON.parse(localStorage.getItem("serenia_settings")||'{"sensitivity":1,"yellow":60,"red":75}');
+    const rupiah=n=>"Rp "+Number(n).toLocaleString("id-ID");
+    $("#cashDate").value=new Date().toISOString().slice(0,10);
+    $("#dateText").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+    $("#yellowThreshold").value=settings.yellow;$("#redThreshold").value=settings.red;$("#sensitivity").value=settings.sensitivity;
+
+    function switchView(name){
+      $$(".view").forEach(v=>v.classList.remove("active"));$("#"+name).classList.add("active");
+      $$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+      $("#pageTitle").textContent={dashboard:"Beranda",tasks:"Daftar Tugas",finance:"Kas Kelas",settings:"Pengaturan"}[name];
+    }
+    const accounts={
+      guru:{password:"guru123",role:"guru",name:"Guru Kelas"},
+      bendahara:{password:"kas123",role:"bendahara",name:"Bendahara"},
+      murid:{password:"murid123",role:"murid",name:"Siswa"}
+    };
+    function applyRole(role){
+      const navButtons=$$(".nav button");
+      navButtons.forEach(b=>{
+        const view=b.dataset.view;
+        if(role==="bendahara"&&(view==="tasks"))b.hidden=true;
+        if(role==="murid"&&(view==="finance"||view==="dashboard"))b.hidden=true;
+      });
+      if(role==="bendahara"){
+        navButtons.forEach(b=>{if(b.dataset.view==="dashboard"||b.dataset.view==="finance"||b.dataset.view==="settings")b.hidden=false});
+        $("#dashboard .noise-card").hidden=true;
+        $("#dashboard .task-mini").hidden=true;
+        $("#dashboard .balance-card").hidden=false;
+        $("#dashboard .grid").style.gridTemplateColumns="1fr";
+        $("#dashboard .side-stack").style.gridTemplateColumns="1fr";
+      }
+      if(role==="murid"){
+        navButtons.forEach(b=>{b.hidden=!["dashboard","tasks","settings"].includes(b.dataset.view)});
+        $("#dashboard .noise-card").hidden=true;
+        $("#dashboard .balance-card").hidden=true;
+        $("#dashboard .task-mini").hidden=false;
+        $("#dashboard .grid").style.gridTemplateColumns="1fr";
+        $("#clearCompleted").style.display="none";
+        $$(".task-item .delete-btn").forEach(b=>b.style.display="none");
+      }
+      if(role==="guru"){
+        navButtons.forEach(b=>b.hidden=false);
+        $("#dashboard .noise-card").hidden=false;
+        $("#dashboard .balance-card").hidden=false;
+        $("#dashboard .task-mini").hidden=false;
+        $("#dashboard .grid").style.gridTemplateColumns="";
+        $("#dashboard .side-stack").style.gridTemplateColumns="";
+        $("#clearCompleted").style.display="";
+        $$(".task-item .delete-btn").forEach(b=>b.style.display="");
+      }
+    }
+    $("#loginForm").onsubmit=e=>{
+      e.preventDefault();
+      const user=$("#loginUser").value.trim().toLowerCase(),pass=$("#loginPass").value,account=accounts[user];
+      if(!account||account.password!==pass){$("#loginError").textContent="Nama pengguna atau kata sandi salah.";return}
+      sessionStorage.setItem("serenia_role",account.role);sessionStorage.setItem("serenia_name",account.name);
+      $("#loginScreen").classList.add("hidden");$(".profile strong").textContent=account.name;
+      $(".profile span").textContent=account.role==="guru"?"Pengajar":account.role==="bendahara"?"Pengurus Keuangan":"Siswa";
+      applyRole(account.role);
+      $("#inlineTaskForm").style.display=account.role==="guru"?"flex":"none";
+      const allowed=account.role==="bendahara"?["dashboard","finance","settings"]:account.role==="murid"?["tasks","settings"]:["dashboard","tasks","finance","settings"];
+      switchView(account.role==="bendahara"||account.role==="guru"?"dashboard":"tasks");
+    };
+    $("#logoutBtn").onclick=()=>{
+      sessionStorage.removeItem("serenia_role");
+      sessionStorage.removeItem("serenia_name");
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cancelAnimationFrame(animationFrame)}
+      $("#loginUser").value="";
+      $("#loginPass").value="";
+      $("#loginError").textContent="";
+      $("#loginScreen").classList.remove("hidden");
+    };
+    $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+
+    function renderTasks(){
+      const q=($("#taskSearch")?.value||"").trim().toLowerCase();
+      const visible=q?tasks.filter(t=>t.title.toLowerCase().includes(q)).sort((a,b)=>a.title.toLowerCase().indexOf(q)-b.title.toLowerCase().indexOf(q)):tasks;
+      $("#taskCount").textContent=`${tasks.filter(t=>!t.done).length} tugas aktif`;
+      $("#dashTasks").innerHTML=(tasks.filter(t=>!t.done).map(t=>`<div class="mini-task"><input type="checkbox" onchange="toggleTask('${t.id}',true)"><div style="flex:1"><span style="display:block">${escapeHtml(t.title)}</span></div></div>`).join(""))||'<div class="mini-task" style="color:#94a0b2">Belum ada tugas aktif</div>';
+      $("#taskList").innerHTML=visible.map(t=>`<div class="task-item"><button class="check ${t.done?"checked":""}" onclick="toggleTask('${t.id}')"></button><div class="task-info"><strong>${escapeHtml(t.title)}</strong><small>${t.done?"Diselesaikan":"Belum diselesaikan"} · ${t.date||""}</small></div><button class="delete-btn" onclick="deleteTask('${t.id}')">Hapus</button></div>`).join("")||'<div style="padding:20px;color:#94a0b2">Tidak ada tugas yang cocok.</div>';
+      $("#completedList").innerHTML=tasks.filter(t=>t.done).map(t=>`<div class="completed-item">✓ ${escapeHtml(t.title)}</div>`).join("")||'<div style="color:#94a0b2;font-size:12px">Belum ada tugas selesai.</div>';
+    }
+    function escapeHtml(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+    window.toggleTask=(id,done=false)=>{
+      if(sessionStorage.getItem("serenia_role")==="murid")return;
+      const t=tasks.find(x=>x.id===id);if(t)t.done=done?true:!t.done;storage.set("serenia_tasks",tasks);renderTasks()
+    };
+    window.deleteTask=id=>{tasks=tasks.filter(t=>t.id!==id);storage.set("serenia_tasks",tasks);renderTasks();toast("Tugas dihapus")};
+    $("#taskSearch").oninput=renderTasks;
+    $("#inlineTaskForm").onsubmit=async e=>{
+      e.preventDefault();
+      const title=$("#newTaskInput").value.trim();
+      if(title){
+        tasks.unshift({id:String(Date.now()),title,done:false,date:new Date().toLocaleDateString("id-ID")});
+        storage.set("serenia_tasks",tasks);
+        $("#newTaskInput").value="";
+        renderTasks();toast("Tugas berhasil ditambahkan");
+      }
+    };
+    $("#clearCompleted").onclick=()=>{if(confirm("Hapus semua tugas yang sudah selesai?")){tasks=tasks.filter(t=>!t.done);storage.set("serenia_tasks",tasks);renderTasks()}};
+
+    function renderCash(){
+      const income=cash.filter(t=>t.type==="income").reduce((a,t)=>a+Number(t.amount),0),expense=cash.filter(t=>t.type==="expense").reduce((a,t)=>a+Number(t.amount),0),balance=income-expense;
+      $("#dashBalance").textContent=$("#financeBalance").textContent=rupiah(balance);$("#dashIncome").textContent=rupiah(income);$("#dashExpense").textContent=rupiah(expense);$("#financeIncome").textContent=rupiah(income);$("#financeExpense").textContent=rupiah(expense);
+      $("#transactionCount").textContent=`${cash.length} transaksi`;
+      $("#cashTable").innerHTML=cash.map(t=>`<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.desc)}</td><td><span class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"Pemasukan":"Pengeluaran"}</span></td><td class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"} ${rupiah(t.amount)}</td><td><button class="delete-btn" onclick="deleteCash('${t.id}')">Hapus</button></td></tr>`).join("")||'<tr><td colspan="5" style="text-align:center;color:#94a0b2;padding:30px">Belum ada transaksi</td></tr>';
+    }
+    window.deleteCash=id=>{if(confirm("Hapus transaksi ini?")){cash=cash.filter(t=>t.id!==id);storage.set("serenia_cash",cash);renderCash();toast("Transaksi dihapus")}};
+    $("#financeForm").onsubmit=e=>{e.preventDefault();cash.unshift({id:String(Date.now()),desc:$("#cashDesc").value.trim(),type:$("#cashType").value,amount:Number($("#cashAmount").value),date:$("#cashDate").value});storage.set("serenia_cash",cash);e.target.reset();$("#cashDate").value=new Date().toISOString().slice(0,10);renderCash();toast("Transaksi berhasil dicatat")};
+
+    function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
+    function updateMeterTicks(){
+      const red=Number(settings.red)||100;
+      const yellow=Number(settings.yellow)||60;
+      const max=Math.max(red,100);
+      const ticks=[
+        {pos:0,value:max},
+        {pos:16.66,value:Math.round(max*.833)},
+        {pos:33.33,value:Math.round(max*.667)},
+        {pos:50,value:Math.round(max*.5)},
+        {pos:66.66,value:Math.round(max*.333)},
+        {pos:83.33,value:Math.round(max*.167)},
+        {pos:100,value:0}
+      ];
+      $(".meter-ticks").innerHTML=ticks.map(t=>`<div class="tick" style="top:${t.pos}%"><span>${t.value}</span></div>`).join("");
+    }
+    $("#saveSettings").onclick=()=>{
+      const yellow=Number($("#yellowThreshold").value),red=Number($("#redThreshold").value);
+      if(yellow<0||red<0||red<=yellow){$("#toast").textContent="Ambang berisik harus lebih besar dari ambang tenang.";$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),2600);return}
+      settings={sensitivity:Number($("#sensitivity").value),yellow,red};
+      localStorage.setItem("serenia_settings",JSON.stringify(settings));updateMeterTicks();toast("Pengaturan disimpan");
+    };
+
+    let audioContext,analyser,stream,smoothedDb=0,lastRed=false,lastRedAlert=0,animationFrame;
+    $("#micBtn").onclick=async()=>{
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cancelAnimationFrame(animationFrame);$("#micBtn span").textContent="Aktifkan Microphone";$("#micStatus").textContent="Microphone tidak aktif";return}
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:false});
+        audioContext=new (window.AudioContext||window.webkitAudioContext)();const source=audioContext.createMediaStreamSource(stream);
+        analyser=audioContext.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.78;source.connect(analyser);
+        await audioContext.resume();$("#micBtn span").textContent="Matikan Microphone";$("#micStatus").textContent="Microphone aktif · live";measure();
+      }catch(err){$("#micStatus").textContent="Izin microphone ditolak";toast("Izinkan akses microphone pada browser")}
+    };
+    function dbFromBuffer(){
+      const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);
+      let sum=0;for(let i=0;i<data.length;i++)sum+=data[i]*data[i];const rms=Math.sqrt(sum/data.length);
+      // Convert microphone RMS to an app-friendly dB scale with stable background-floor normalization.
+      const raw=20*Math.log10(Math.max(rms,0.00001));const db=Math.max(0,Math.min(100,(raw+100)*settings.sensitivity));
+      smoothedDb=smoothedDb*.58+db*.42;return smoothedDb;
+    }
+    function measure(){
+      const db=Math.round(dbFromBuffer());$("#dbValue").textContent=db;
+      const meterMax=Math.max(settings.red,settings.yellow,100);
+      $("#meterFill").style.height=Math.min(db,meterMax)/meterMax*100+"%";
+      let state="tenang",label="TENANG",cls="status-tenang";
+      if(db>=settings.red){state="ribut";label="RIBUT";cls="status-ribut"}else if(db>=settings.yellow){state="berisik";label="BERISIK";cls="status-berisik"}
+      $("#statusPill").className="status-pill "+cls;$("#statusText").textContent=label;
+      const now=Date.now();
+      if(state==="ribut"&&!lastRed&&now-lastRedAlert>12000){$("#modalDb").textContent=`Tingkat suara mencapai ${db} dB.`;$("#noiseModal").classList.add("open");lastRedAlert=now}
+      lastRed=state==="ribut";animationFrame=requestAnimationFrame(measure);
+    }
+    $("#closeModal").onclick=()=>$("#noiseModal").classList.remove("open");
+    updateMeterTicks();renderTasks();renderCash();
+    const savedRole=sessionStorage.getItem("serenia_role"),savedName=sessionStorage.getItem("serenia_name");
+    if(savedRole){
+    $("#loginScreen").classList.add("hidden");$(".profile strong").textContent=savedName||"Pengguna";applyRole(savedRole);
+    switchView(savedRole==="murid"?"tasks":"dashboard");
+    }
+    if(savedRole==="guru"){
+      $("#inlineTaskForm").style.display="flex";
+    }else if(savedRole==="bendahara"){
+      $("#inlineTaskForm").style.display="none";
+    }else if(savedRole==="murid"){
+      $("#inlineTaskForm").style.display="none";
+    }
+  </script>
+</body>
+</html>
