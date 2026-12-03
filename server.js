@@ -8,7 +8,7 @@ const types = { ".html": "text/html; charset=utf-8", ".js": "application/javascr
 
 http.createServer((req, res) => {
   let pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-  if (pathname === "/") pathname = "/produk.html";
+  if (pathname === "/") pathname = "/index.html";
   const file = path.resolve(root, "." + pathname);
   if (!file.startsWith(root + path.sep)) { res.writeHead(403).end("Forbidden"); return; }
   fs.readFile(file, (err, data) => {
