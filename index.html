@@ -14,6 +14,7 @@
       --white:#fff; --shadow:0 12px 35px rgba(32,50,86,.08);
     }
     *{box-sizing:border-box}
+    [hidden]{display:none!important}
     body{margin:0;font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
     button,input,textarea,select{font:inherit}
     button{cursor:pointer}
@@ -157,7 +158,7 @@
           <div class="task-layout">
             <div>
               <form class="inline-task-form" id="inlineTaskForm" style="display:none">
-                <input id="newTaskInput" required placeholder="Tulis tugas baru untuk siswa...">
+                <input id="newTaskInput" maxlength="160" required placeholder="Tulis tugas baru untuk siswa...">
                 <input id="newTaskDeadline" type="date" aria-label="Deadline tugas (khusus guru)">
                 <button class="primary-btn" type="submit">Tambah</button>
               </form>
@@ -172,7 +173,7 @@
 
       <section id="finance" class="view">
         <div class="finance-summary"><div class="stat"><small>Saldo Saat Ini</small><strong id="financeBalance">Rp 0</strong></div><div class="stat in"><small>Total Pemasukan</small><strong id="financeIncome">Rp 0</strong></div><div class="stat out"><small>Total Pengeluaran</small><strong id="financeExpense">Rp 0</strong></div></div>
-        <div class="finance-layout"><form class="card form-card" id="financeForm"><h2>Catat Transaksi</h2><div class="field"><label>Keterangan</label><input id="cashDesc" required placeholder="Contoh: Iuran kelas"></div><div class="field"><label>Jenis Transaksi</label><select id="cashType"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="cashAmount" type="number" min="1" required placeholder="0"></div><div class="field"><label>Tanggal</label><input id="cashDate" type="date" required></div><button class="primary-btn full-btn" type="submit">Simpan Transaksi</button></form>
+        <div class="finance-layout"><form class="card form-card" id="financeForm"><h2>Catat Transaksi</h2><div class="field"><label>Keterangan</label><input id="cashDesc" maxlength="160" required placeholder="Contoh: Iuran kelas"></div><div class="field"><label>Jenis Transaksi</label><select id="cashType"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="cashAmount" type="number" min="1" step="1" required placeholder="0"></div><div class="field"><label>Tanggal</label><input id="cashDate" type="date" required></div><button class="primary-btn full-btn" type="submit">Simpan Transaksi</button></form>
           <div class="card"><div class="card-head"><h2>Riwayat Transaksi</h2><small id="transactionCount">0 transaksi</small></div><div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th></th></tr></thead><tbody id="cashTable"></tbody></table></div></div>
         </div>
       </section>
@@ -187,74 +188,152 @@
 
   <script>
     const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-    const storage={get:k=>JSON.parse(localStorage.getItem(k)||"[]"),set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
-    let tasks=storage.get("serenia_tasks"), cash=storage.get("serenia_cash");
+    let tasks=[],cash=[],cashSummary={income:0,expense:0,balance:0};
+    let sharedStateErrorShown=false;
     let settings=Object.assign({sensitivity:1,yellow:60,red:75},JSON.parse(localStorage.getItem("serenia_settings")||"{}"));
     const deadlineDismissed=new Set(JSON.parse(sessionStorage.getItem("serenia_due_dismissed")||"[]"));
     let activeDeadlineTaskId=null,activeDeadlineKey=null;
     const rupiah=n=>"Rp "+Number(n).toLocaleString("id-ID");
-    $("#cashDate").value=new Date().toISOString().slice(0,10);
+    $("#cashDate").value=todayDateKey();
     $("#dateText").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
     $("#yellowThreshold").value=settings.yellow;$("#redThreshold").value=settings.red;$("#sensitivity").value=settings.sensitivity;
+
+    async function apiRequest(url,options={}){
+      const requestOptions=Object.assign({},options);
+      requestOptions.headers=Object.assign({"Content-Type":"application/json"},options.headers||{});
+      const token=sessionStorage.getItem("serenia_token");
+      if(token)requestOptions.headers.Authorization=`Bearer ${token}`;
+      let response;
+      try{
+        response=await fetch(url,requestOptions);
+      }catch(error){
+        throw new Error("Server SERENIA tidak dapat dijangkau. Periksa koneksi dan coba lagi.");
+      }
+      let payload={};
+      try{payload=await response.json()}catch(error){payload={}}
+      if(!response.ok){
+        const requestError=new Error(payload.error||"Permintaan ke server gagal.");
+        requestError.status=response.status;
+        throw requestError;
+      }
+      return payload;
+    }
+    function updateProfile(role,name){
+      sessionStorage.setItem("serenia_role",role);
+      sessionStorage.setItem("serenia_name",name);
+      $(".profile strong").textContent=name;
+      $(".profile span").textContent=role==="guru"?"Pengajar":role==="bendahara"?"Pengurus Keuangan":"Siswa";
+    }
+    function useSharedState(state){
+      if(!Array.isArray(state.tasks)||!Array.isArray(state.cash)||!state.cashSummary){
+        throw new Error("Data bersama dari server memiliki format yang tidak valid.");
+      }
+      tasks=state.tasks;
+      cash=state.cash;
+      cashSummary=state.cashSummary;
+      updateProfile(state.role,state.name);
+      applyRole(state.role);
+      renderTasks();
+      renderCash();
+      sharedStateErrorShown=false;
+    }
+    async function refreshSharedState(){
+      const state=await apiRequest("/api/state");
+      useSharedState(state);
+      return state;
+    }
+    function reportStateError(error){
+      if(error.status===401){
+        sessionStorage.removeItem("serenia_token");
+        sessionStorage.removeItem("serenia_role");
+        sessionStorage.removeItem("serenia_name");
+        closeDeadlineNotice(false);
+        if(stream){
+          stream.getTracks().forEach(track=>track.stop());
+          stream=null;
+          cancelAnimationFrame(animationFrame);
+          $("#micBtn span").textContent="Aktifkan Microphone";
+          $("#micStatus").textContent="Microphone tidak aktif";
+        }
+        $("#loginScreen").classList.remove("hidden");
+        $("#loginError").textContent=error.message;
+        return;
+      }
+      if(!sharedStateErrorShown){
+        toast(error.message);
+        sharedStateErrorShown=true;
+      }
+    }
+    async function mutateSharedState(url,method,payload){
+      const options={method};
+      if(payload!==undefined)options.body=JSON.stringify(payload);
+      await apiRequest(url,options);
+      await refreshSharedState();
+    }
+
     function switchView(name){
+      const role=sessionStorage.getItem("serenia_role");
+      if(role==="murid"&&!["dashboard","tasks"].includes(name))name="dashboard";
+      if(role==="bendahara"&&!["dashboard","tasks","finance","settings"].includes(name))name="dashboard";
       $$(".view").forEach(v=>v.classList.remove("active"));$("#"+name).classList.add("active");
       $$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
       $("#pageTitle").textContent={dashboard:"Beranda",tasks:"Daftar Tugas",finance:"Kas Kelas",settings:"Pengaturan"}[name];
     }
-    const accounts={
-      guru:{password:"guru123",role:"guru",name:"Guru Kelas"},
-      bendahara:{password:"kas123",role:"bendahara",name:"Bendahara"},
-      murid:{password:"murid123",role:"murid",name:"Siswa"}
-    };
     function applyRole(role){
-      const navButtons=$$(".nav button");
-      navButtons.forEach(b=>{
-        const view=b.dataset.view;
-        if(role==="bendahara"&&(view==="tasks"))b.hidden=true;
-        if(role==="murid"&&(view==="finance"||view==="dashboard"))b.hidden=true;
-      });
-      if(role==="bendahara"){
-        navButtons.forEach(b=>{if(b.dataset.view==="dashboard"||b.dataset.view==="finance"||b.dataset.view==="settings")b.hidden=false});
-        $("#dashboard .noise-card").hidden=true;
-        $("#dashboard .task-mini").hidden=true;
-        $("#dashboard .balance-card").hidden=false;
-        $("#dashboard .grid").style.gridTemplateColumns="1fr";
-        $("#dashboard .side-stack").style.gridTemplateColumns="1fr";
-      }
-      if(role==="murid"){
-        navButtons.forEach(b=>{b.hidden=!["dashboard","tasks","settings"].includes(b.dataset.view)});
-        $("#dashboard .noise-card").hidden=true;
-        $("#dashboard .balance-card").hidden=true;
-        $("#dashboard .task-mini").hidden=false;
-        $("#dashboard .grid").style.gridTemplateColumns="1fr";
-        $("#clearCompleted").style.display="none";
-        $$(".task-item .delete-btn").forEach(b=>b.style.display="none");
-      }
-      if(role==="guru"){
-        navButtons.forEach(b=>b.hidden=false);
-        $("#dashboard .noise-card").hidden=false;
-        $("#dashboard .balance-card").hidden=false;
-        $("#dashboard .task-mini").hidden=false;
-        $("#dashboard .grid").style.gridTemplateColumns="";
-        $("#dashboard .side-stack").style.gridTemplateColumns="";
-        $("#clearCompleted").style.display="";
-        $$(".task-item .delete-btn").forEach(b=>b.style.display="");
-      }
+      const allowedViews=role==="murid"?["dashboard","tasks"]:role==="bendahara"?["dashboard","tasks","finance","settings"]:["dashboard","tasks","finance","settings"];
+      $$(".nav button").forEach(button=>{button.hidden=!allowedViews.includes(button.dataset.view)});
+      $("#dashboard .noise-card").hidden=role!=="guru";
+      $("#dashboard .balance-card").hidden=false;
+      $("#dashboard .balance-row").hidden=role==="murid";
+      $("#dashboard .task-mini").hidden=false;
+      $("#dashboard .grid").style.gridTemplateColumns=role==="guru"?"":"1fr";
+      $("#dashboard .side-stack").style.gridTemplateColumns=role==="guru"?"":"1fr";
+      $("#inlineTaskForm").style.display=role==="guru"?"flex":"none";
+      $("#clearCompleted").hidden=role!=="guru";
+      $("#financeForm").hidden=role==="murid";
+      $("#cashTable").closest(".card").hidden=role==="murid";
     }
-    $("#loginForm").onsubmit=e=>{
+    $("#loginForm").onsubmit=async e=>{
       e.preventDefault();
-      const user=$("#loginUser").value.trim().toLowerCase(),pass=$("#loginPass").value,account=accounts[user];
-      if(!account||account.password!==pass){$("#loginError").textContent="Nama pengguna atau kata sandi salah.";return}
-      sessionStorage.setItem("serenia_role",account.role);sessionStorage.setItem("serenia_name",account.name);
-      $("#loginScreen").classList.add("hidden");$(".profile strong").textContent=account.name;
-      $(".profile span").textContent=account.role==="guru"?"Pengajar":account.role==="bendahara"?"Pengurus Keuangan":"Siswa";
-      applyRole(account.role);
-      $("#inlineTaskForm").style.display=account.role==="guru"?"flex":"none";
-      renderTasks();
-      const allowed=account.role==="bendahara"?["dashboard","finance","settings"]:account.role==="murid"?["tasks","settings"]:["dashboard","tasks","finance","settings"];
-      switchView(account.role==="bendahara"||account.role==="guru"?"dashboard":"tasks");
+      const submitButton=e.currentTarget.querySelector('button[type="submit"]');
+      submitButton.disabled=true;
+      $("#loginError").textContent="";
+      try{
+        const session=await apiRequest("/api/login",{
+          method:"POST",
+          body:JSON.stringify({username:$("#loginUser").value.trim(),password:$("#loginPass").value})
+        });
+        sessionStorage.setItem("serenia_token",session.token);
+        updateProfile(session.role,session.name);
+        let state=await apiRequest("/api/state");
+        if(state.migrationReady){
+          const legacyTasks=JSON.parse(localStorage.getItem("serenia_tasks")||"[]");
+          const legacyCash=JSON.parse(localStorage.getItem("serenia_cash")||"[]");
+          await apiRequest("/api/migrate-local",{
+            method:"POST",
+            body:JSON.stringify({
+              tasks:Array.isArray(legacyTasks)?legacyTasks:[],
+              cash:Array.isArray(legacyCash)?legacyCash:[]
+            })
+          });
+          state=await apiRequest("/api/state");
+        }
+        useSharedState(state);
+        $("#loginScreen").classList.add("hidden");
+        switchView("dashboard");
+      }catch(error){
+        sessionStorage.removeItem("serenia_token");
+        sessionStorage.removeItem("serenia_role");
+        sessionStorage.removeItem("serenia_name");
+        $("#loginError").textContent=error.message;
+      }finally{
+        submitButton.disabled=false;
+      }
     };
     $("#logoutBtn").onclick=()=>{
+      const token=sessionStorage.getItem("serenia_token");
+      if(token)apiRequest("/api/logout",{method:"POST"}).catch(error=>console.error("Logout server gagal:",error));
+      sessionStorage.removeItem("serenia_token");
       sessionStorage.removeItem("serenia_role");
       sessionStorage.removeItem("serenia_name");
       closeDeadlineNotice(false);
@@ -330,44 +409,80 @@
     function updateTaskDeadline(id,deadline){
       if(sessionStorage.getItem("serenia_role")!=="guru"){toast("Hanya akun guru yang dapat mengubah deadline.");renderTasks();return}
       if(deadline&&!isValidDeadline(deadline)){toast("Tanggal deadline tidak valid.");renderTasks();return}
-      const task=tasks.find(item=>String(item.id)===id);
-      if(!task)return;
-      task.deadline=deadline;
-      storage.set("serenia_tasks",tasks);
-      renderTasks();
-      toast(deadline?"Deadline tugas diperbarui":"Deadline tugas dihapus");
+      mutateSharedState("/api/tasks/"+encodeURIComponent(id),"PATCH",{deadline}).then(()=>{
+        toast(deadline?"Deadline tugas diperbarui":"Deadline tugas dihapus");
+      }).catch(reportStateError);
     }
     $("#taskList").addEventListener("change",event=>{
       if(event.target.matches(".task-deadline-input"))updateTaskDeadline(event.target.dataset.taskId,event.target.value);
     });
     window.toggleTask=(id,done=false)=>{
       if(sessionStorage.getItem("serenia_role")!=="guru")return;
-      const t=tasks.find(x=>x.id===id);if(t)t.done=done?true:!t.done;storage.set("serenia_tasks",tasks);renderTasks()
+      const task=tasks.find(item=>item.id===id);
+      if(!task)return;
+      mutateSharedState("/api/tasks/"+encodeURIComponent(id),"PATCH",{completed:done?true:!task.done}).catch(reportStateError);
     };
-    window.deleteTask=id=>{if(sessionStorage.getItem("serenia_role")!=="guru")return;tasks=tasks.filter(t=>t.id!==id);storage.set("serenia_tasks",tasks);renderTasks();toast("Tugas dihapus")};
+    window.deleteTask=id=>{
+      if(sessionStorage.getItem("serenia_role")!=="guru")return;
+      mutateSharedState("/api/tasks/"+encodeURIComponent(id),"DELETE").then(()=>toast("Tugas dihapus")).catch(reportStateError);
+    };
     $("#taskSearch").oninput=renderTasks;
     $("#inlineTaskForm").onsubmit=async e=>{
       e.preventDefault();
       if(sessionStorage.getItem("serenia_role")!=="guru"){toast("Hanya akun guru yang dapat menambahkan tugas.");return}
       const title=$("#newTaskInput").value.trim();
       if(title){
-        tasks.unshift({id:String(Date.now()),title,done:false,date:new Date().toLocaleDateString("id-ID"),deadline:$("#newTaskDeadline").value});
-        storage.set("serenia_tasks",tasks);
-        $("#newTaskInput").value="";
-        $("#newTaskDeadline").value="";
-        renderTasks();toast("Tugas berhasil ditambahkan");
+        const deadline=$("#newTaskDeadline").value;
+        if(deadline&&!isValidDeadline(deadline)){toast("Tanggal deadline tidak valid.");return}
+        mutateSharedState("/api/tasks","POST",{title,deadline}).then(()=>{
+          $("#newTaskInput").value="";
+          $("#newTaskDeadline").value="";
+          toast("Tugas berhasil ditambahkan");
+        }).catch(reportStateError);
       }
     };
-    $("#clearCompleted").onclick=()=>{if(sessionStorage.getItem("serenia_role")!=="guru")return;if(confirm("Hapus semua tugas yang sudah selesai?")){tasks=tasks.filter(t=>!t.done);storage.set("serenia_tasks",tasks);renderTasks()}};
+    $("#clearCompleted").onclick=()=>{
+      if(sessionStorage.getItem("serenia_role")!=="guru")return;
+      if(confirm("Hapus semua tugas yang sudah selesai?")){
+        mutateSharedState("/api/tasks/completed","DELETE").then(()=>toast("Tugas selesai dihapus")).catch(reportStateError);
+      }
+    };
 
     function renderCash(){
-      const income=cash.filter(t=>t.type==="income").reduce((a,t)=>a+Number(t.amount),0),expense=cash.filter(t=>t.type==="expense").reduce((a,t)=>a+Number(t.amount),0),balance=income-expense;
-      $("#dashBalance").textContent=$("#financeBalance").textContent=rupiah(balance);$("#dashIncome").textContent=rupiah(income);$("#dashExpense").textContent=rupiah(expense);$("#financeIncome").textContent=rupiah(income);$("#financeExpense").textContent=rupiah(expense);
+      const isStudent=sessionStorage.getItem("serenia_role")==="murid";
+      const income=isStudent?0:Number(cashSummary.income),expense=isStudent?0:Number(cashSummary.expense),balance=Number(cashSummary.balance);
+      $("#dashBalance").textContent=$("#financeBalance").textContent=rupiah(balance);
+      $("#dashIncome").textContent=$("#financeIncome").textContent=isStudent?"":rupiah(income);
+      $("#dashExpense").textContent=$("#financeExpense").textContent=isStudent?"":rupiah(expense);
       $("#transactionCount").textContent=`${cash.length} transaksi`;
       $("#cashTable").innerHTML=cash.map(t=>`<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.desc)}</td><td><span class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"Pemasukan":"Pengeluaran"}</span></td><td class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"} ${rupiah(t.amount)}</td><td><button class="delete-btn" onclick="deleteCash('${t.id}')">Hapus</button></td></tr>`).join("")||'<tr><td colspan="5" style="text-align:center;color:#94a0b2;padding:30px">Belum ada transaksi</td></tr>';
     }
-    window.deleteCash=id=>{if(confirm("Hapus transaksi ini?")){cash=cash.filter(t=>t.id!==id);storage.set("serenia_cash",cash);renderCash();toast("Transaksi dihapus")}};
-    $("#financeForm").onsubmit=e=>{e.preventDefault();cash.unshift({id:String(Date.now()),desc:$("#cashDesc").value.trim(),type:$("#cashType").value,amount:Number($("#cashAmount").value),date:$("#cashDate").value});storage.set("serenia_cash",cash);e.target.reset();$("#cashDate").value=new Date().toISOString().slice(0,10);renderCash();toast("Transaksi berhasil dicatat")};
+    window.deleteCash=id=>{
+      if(!["guru","bendahara"].includes(sessionStorage.getItem("serenia_role")))return;
+      if(confirm("Hapus transaksi ini?")){
+        mutateSharedState("/api/cash/"+encodeURIComponent(id),"DELETE").then(()=>toast("Transaksi dihapus")).catch(reportStateError);
+      }
+    };
+    $("#financeForm").onsubmit=e=>{
+      e.preventDefault();
+      if(!["guru","bendahara"].includes(sessionStorage.getItem("serenia_role")))return;
+      const form=e.currentTarget;
+      const transaction={
+        desc:$("#cashDesc").value.trim(),
+        type:$("#cashType").value,
+        amount:Number($("#cashAmount").value),
+        date:$("#cashDate").value
+      };
+      if(!transaction.desc||!Number.isSafeInteger(transaction.amount)||transaction.amount<1||!transaction.date){
+        toast("Periksa keterangan, jumlah, dan tanggal transaksi.");
+        return;
+      }
+      mutateSharedState("/api/cash","POST",transaction).then(()=>{
+        form.reset();
+        $("#cashDate").value=todayDateKey();
+        toast("Transaksi berhasil dicatat");
+      }).catch(reportStateError);
+    };
 
     function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
     function updateMeterTicks(){
@@ -437,21 +552,36 @@
       lastRed=state==="ribut";animationFrame=requestAnimationFrame(measure);
     }
     $("#closeModal").onclick=()=>$("#noiseModal").classList.remove("open");
-    updateMeterTicks();renderTasks();renderCash();
+    async function restoreSession(){
+      if(!sessionStorage.getItem("serenia_token")){
+        sessionStorage.removeItem("serenia_role");
+        sessionStorage.removeItem("serenia_name");
+        renderTasks();
+        renderCash();
+        return;
+      }
+      try{
+        await refreshSharedState();
+        $("#loginScreen").classList.add("hidden");
+        switchView("dashboard");
+      }catch(error){
+        sessionStorage.removeItem("serenia_token");
+        sessionStorage.removeItem("serenia_role");
+        sessionStorage.removeItem("serenia_name");
+        $("#loginScreen").classList.remove("hidden");
+        $("#loginError").textContent=error.message;
+        renderTasks();
+        renderCash();
+      }
+    }
+    updateMeterTicks();
     setInterval(checkDeadlineNotifications,60000);
-    const savedRole=sessionStorage.getItem("serenia_role"),savedName=sessionStorage.getItem("serenia_name");
-    if(savedRole){
-    $("#loginScreen").classList.add("hidden");$(".profile strong").textContent=savedName||"Pengguna";applyRole(savedRole);
-    renderTasks();
-    switchView(savedRole==="murid"?"tasks":"dashboard");
-    }
-    if(savedRole==="guru"){
-      $("#inlineTaskForm").style.display="flex";
-    }else if(savedRole==="bendahara"){
-      $("#inlineTaskForm").style.display="none";
-    }else if(savedRole==="murid"){
-      $("#inlineTaskForm").style.display="none";
-    }
+    setInterval(()=>{
+      if(sessionStorage.getItem("serenia_token")){
+        refreshSharedState().catch(reportStateError);
+      }
+    },10000);
+    restoreSession();
   </script>
 </body>
 </html>
