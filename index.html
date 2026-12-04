@@ -9,90 +9,1049 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ink:#17233c; --muted:#748096; --green:#38ad79; --green-dark:#20885a;
-      --yellow:#e4ad32; --red:#e65a67; --paper:#f5f7fb; --line:#e8ecf3;
-      --white:#fff; --shadow:0 12px 35px rgba(32,50,86,.08);
+      --ink: #17233c;
+      --muted: #748096;
+      --green: #38ad79;
+      --green-dark: #20885a;
+      --red: #e65a67;
+      --paper: #f5f7fb;
+      --line: #e8ecf3;
+      --shadow: 0 12px 35px rgba(32, 50, 86, .08);
     }
-    *{box-sizing:border-box}
-    [hidden]{display:none!important}
-    body{margin:0;font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
-    button,input,textarea,select{font:inherit}
-    button{cursor:pointer}
-    .login-screen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 75% 20%,rgba(91,203,151,.22),transparent 28%),linear-gradient(135deg,#eef5f1,#f7f9fc)}
-    .login-screen.hidden{display:none}
-    .login-box{width:min(920px,100%);min-height:560px;background:white;border-radius:28px;box-shadow:0 28px 80px rgba(39,71,59,.16);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
-    .login-side{padding:60px 54px;background:linear-gradient(145deg,#1b2a28,#285d48);color:white;display:flex;flex-direction:column}
-    .login-side .login-logo{font-family:Manrope,sans-serif;font-size:46px;font-weight:800;letter-spacing:-1px;background:linear-gradient(90deg,#76dfac,#eaf7f0);background-clip:text;-webkit-background-clip:text;color:transparent}
-    .login-side h2{font-family:Manrope,sans-serif;font-size:30px;margin:auto 0 12px}
-    .login-side p{color:rgba(255,255,255,.68);line-height:1.7;margin:0}
-    .login-form{padding:58px 52px;display:flex;flex-direction:column;justify-content:center}
-    .login-form h1{font-family:Manrope,sans-serif;margin:0 0 6px;font-size:28px}
-    .login-form>p{color:var(--muted);margin:0 0 28px}
-    .login-form .field input{height:48px}
-    .login-error{min-height:20px;color:var(--red);font-size:12px}
-    .role-hint{margin-top:16px;padding:12px;border-radius:11px;background:#f5f7fb;color:var(--muted);font-size:11px;line-height:1.7}
-    .brand-name{font-family:Manrope,sans-serif;font-weight:800;background:linear-gradient(90deg,#38ad79,#17233c);background-clip:text;-webkit-background-clip:text;color:transparent}
-    .app{min-height:100vh;display:grid;grid-template-columns:236px 1fr}
-    .sidebar{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);padding:28px 20px;display:flex;flex-direction:column;z-index:20}
-    .brand{display:flex;align-items:center;gap:11px;margin:0 8px 38px;font-family:Manrope,sans-serif;font-size:21px;font-weight:800}
-    .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#63c99a,#24966a);display:grid;place-items:center;color:white;box-shadow:0 8px 18px rgba(56,173,121,.25)}
-    .brand-mark svg{width:21px}
-    .nav{display:grid;gap:7px}
-    .nav button{border:0;background:transparent;color:#7b8497;border-radius:11px;padding:12px 13px;text-align:left;display:flex;align-items:center;gap:11px;font-weight:600}
-    .nav button.active{background:#edf7f2;color:var(--green-dark)}
-    .nav svg{width:19px;height:19px}
-    .sidebar-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-    main{padding:26px 34px 40px;overflow:hidden}
-    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-    .topbar h1{font-family:Manrope,sans-serif;font-size:28px;margin:0 0 3px}
-    .topbar p{margin:0;color:var(--muted)}
-    .profile{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:14px;padding:7px 10px 7px 8px}
-    .avatar{width:38px;height:38px;border-radius:10px;background:#d7efe3;display:grid;place-items:center;font-weight:800;color:var(--green-dark)}
-    .profile strong,.profile span{display:block}.profile strong{font-size:13px}.profile span{font-size:11px;color:var(--muted)}
-    .logout-btn{border:0;border-radius:9px;background:#f1f4f8;color:#647087;padding:8px 10px;font-size:12px;font-weight:700}
-    .profile-wrap{display:flex;align-items:center;gap:8px}
-    .view{display:none}.view.active{display:block}
-    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
-    .card{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-    .card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
-    .card-head h2{font-family:Manrope,sans-serif;font-size:16px;margin:0}
-    .card-head small{color:var(--muted)}
-    .noise-card{min-height:440px}
-    .noise-body{display:flex;align-items:center;justify-content:center;gap:28px;padding:18px 22px 22px}
-    .meter-wrap{position:relative;width:190px;height:330px}
-    .meter-shell{position:absolute;inset:0;border-radius:95px 95px 24px 24px;border:10px solid #edf1f6;border-bottom-width:16px;overflow:hidden;background:#f9fafc;box-shadow:inset 0 0 0 2px #dde4ee}
-    .meter-ticks{position:absolute;inset:18px 16px 20px 16px;z-index:3;border-radius:80px 80px 16px 16px}
-    .tick{position:absolute;right:0;width:24px;border-top:2px solid rgba(23,35,60,.24)}
-    .tick span{position:absolute;right:30px;top:-8px;font-size:11px;font-weight:700;color:#657087}
-    .tick:nth-child(1){top:0}.tick:nth-child(2){top:16.66%}.tick:nth-child(3){top:33.33%}.tick:nth-child(4){top:50%}.tick:nth-child(5){top:66.66%}.tick:nth-child(6){top:83.33%}.tick:nth-child(7){top:100%}
-    .meter-fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(to top,#38ad79 0%,#85c96d 55%,#e4ad32 70%,#e65a67 100%);transition:height .18s ease,background .25s;z-index:1}
-    .meter-gloss{position:absolute;inset:0;z-index:2;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.28),transparent 25%,rgba(255,255,255,.12) 70%,rgba(255,255,255,.24))}
-    .db-readout{text-align:center;min-width:150px}
-    .db-readout strong{display:block;font-family:Manrope,sans-serif;font-size:58px;line-height:1}
-    .db-readout span{color:var(--muted);font-weight:700}
-    .status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:18px;border-radius:99px;padding:9px 14px;font-weight:800;font-size:13px}
-    .status-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
-    .status-tenang{background:#eaf7f1;color:var(--green-dark)}
-    .status-berisik{background:#fff6dc;color:#a97a10}
-    .status-ribut{background:#fdecef;color:#b53a48}
-    .mic-btn{margin-top:14px;border:0;border-radius:12px;background:var(--ink);color:white;padding:11px 16px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
-    .mic-btn:disabled{opacity:.55}
-    .side-stack{display:grid;gap:18px}
-    .balance-card{background:linear-gradient(135deg,#1b6d55,#2d9c70);color:white;padding:20px;min-height:138px}
-    .balance-card .card-label{font-size:12px;opacity:.75}.balance-card strong{display:block;font-family:Manrope,sans-serif;font-size:28px;margin:9px 0 13px}
-    .balance-row{display:flex;gap:12px}.balance-row div{flex:1;border-top:1px solid rgba(255,255,255,.25);padding-top:9px}.balance-row small{display:block;opacity:.75}.balance-row b{font-size:14px}
-    .task-mini{min-height:284px}.task-mini-list{padding:10px 16px}.mini-task{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f3f7}.mini-task:last-child{border:0}.mini-task input{accent-color:var(--green);width:17px;height:17px}.mini-task span{flex:1;font-size:13px}.mini-task.done span{text-decoration:line-through;color:#9aa3b3}.mini-task small{color:var(--muted);font-size:10px}
-    .action-row{display:flex;gap:10px}.primary-btn{border:0;border-radius:11px;background:var(--green);color:white;padding:10px 14px;font-weight:700}.ghost-btn{border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);padding:9px 12px;font-weight:700}
-    .section-card{margin-top:18px}.toolbar{display:flex;gap:10px;align-items:center}.toolbar input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:260px}
-    .task-layout{display:grid;grid-template-columns:1fr 300px}.task-list{padding:8px 20px}.task-item{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(145px,auto) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f2f6}.task-item:last-child{border:0}.check{width:20px;height:20px;border:2px solid #bdc6d4;border-radius:6px;background:white}.check.checked{background:var(--green);border-color:var(--green);position:relative}.check.checked:after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}.task-info{min-width:0}.task-info strong{display:block;font-size:14px;overflow-wrap:anywhere}.task-info small{color:var(--muted)}.task-deadline{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;white-space:nowrap}.task-deadline input{width:145px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--ink);font-size:11px}.task-deadline input:focus{outline:2px solid rgba(56,173,121,.2);border-color:var(--green)}.completed-panel{border-left:1px solid var(--line);padding:16px 18px}.completed-panel h3{font-size:14px;margin:4px 0 12px}.completed-item{padding:9px 10px;margin-bottom:7px;border-radius:9px;background:#eef8f3;color:#557064;font-size:12px}
-    .inline-task-form{display:flex;gap:10px;padding:14px 20px 6px}.inline-task-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.inline-task-form input[type=date]{flex:0 0 165px}
-    .finance-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-family:Manrope,sans-serif;font-size:21px;margin-top:7px}.stat.in strong{color:var(--green-dark)}.stat.out strong{color:var(--red)}
-    .finance-layout{display:grid;grid-template-columns:320px 1fr;gap:18px}.form-card{padding:18px}.form-card h2{font-size:16px;margin:0 0 14px}.field{display:grid;gap:6px;margin-bottom:11px}.field label{font-size:12px;font-weight:700}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;width:100%}.field input:focus,.field textarea:focus{border-color:#86bea5}.full-btn{width:100%;margin-top:4px}
-    table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-size:11px;padding:11px 14px;border-bottom:1px solid var(--line)}td{padding:12px 14px;border-bottom:1px solid #f0f2f6;font-size:13px}.delete-btn{border:0;background:#fff0f1;color:#bc4552;border-radius:8px;padding:6px 8px}.income{color:var(--green-dark);font-weight:700}.expense{color:var(--red);font-weight:700}
-    .modal{position:fixed;inset:0;background:rgba(23,35,60,.35);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}.modal.open{display:flex}.modal-box{width:min(440px,calc(100% - 32px));background:white;border-radius:18px;padding:24px;text-align:center;box-shadow:0 25px 70px rgba(20,34,61,.25)}.modal-icon{width:58px;height:58px;border-radius:50%;background:#fdecef;color:var(--red);display:grid;place-items:center;margin:0 auto 12px;font-size:27px}.modal-box h2{font-family:Manrope,sans-serif;margin:8px 0}.modal-box p{color:var(--muted);margin:0 0 18px}.deadline-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.delete-btn.danger-btn{padding:10px 14px;background:#d94b58;color:white;font-weight:700}.delete-btn.danger-btn:hover{background:#bd3946}.toast{position:fixed;right:24px;bottom:24px;background:white;border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;box-shadow:var(--shadow);font-size:13px;transform:translateY(80px);transition:.25s;z-index:200}.toast.show{transform:translateY(0)}
-    @media(max-width:980px){.app{grid-template-columns:78px 1fr}.sidebar{padding:24px 12px}.brand{margin-inline:auto}.brand span,.nav button span,.sidebar-foot{display:none}.nav button{justify-content:center}.grid,.task-layout,.finance-layout{grid-template-columns:1fr}.completed-panel{border-left:0;border-top:1px solid var(--line)}}
-    @media(max-width:700px){main{padding:20px 16px}.app{display:block}.sidebar{position:fixed;bottom:0;top:auto;width:100%;height:66px;border-right:0;border-top:1px solid var(--line);padding:8px}.brand,.sidebar-foot{display:none}.nav{grid-template-columns:repeat(4,1fr);height:100%}.nav button{padding:8px;justify-content:center}.nav button span{display:none}.topbar h1{font-size:22px}.profile{display:none}.noise-body{gap:12px}.meter-wrap{width:150px;height:290px}.db-readout strong{font-size:44px}.grid{gap:12px}.finance-summary{grid-template-columns:1fr}.toolbar input{width:160px}.task-item{grid-template-columns:26px minmax(0,1fr) auto;gap:8px}.task-deadline{grid-column:2;grid-row:2}.task-item>.delete-btn{grid-column:3;grid-row:1}.inline-task-form{flex-wrap:wrap}.inline-task-form input[type=date]{flex:1 1 140px}}
-    @media(max-width:720px){.login-box{grid-template-columns:1fr;min-height:auto}.login-side{display:none}.login-form{padding:38px 28px}}
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      font-family: "DM Sans", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 75% 20%, rgba(91, 203, 151, .22), transparent 28%),
+        linear-gradient(135deg, #eef5f1, #f7f9fc);
+    }
+
+    .login-screen.hidden {
+      display: none;
+    }
+
+    .login-box {
+      width: min(920px, 100%);
+      min-height: 560px;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 28px 80px rgba(39, 71, 59, .16);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .login-side {
+      padding: 60px 54px;
+      background: linear-gradient(145deg, #1b2a28, #285d48);
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-side .login-logo {
+      font-family: Manrope, sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(90deg, #76dfac, #eaf7f0);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .login-side h2 {
+      font-family: Manrope, sans-serif;
+      font-size: 30px;
+      margin: auto 0 12px;
+    }
+
+    .login-side p {
+      color: rgba(255, 255, 255, .68);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .login-form {
+      padding: 58px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-form h1 {
+      font-family: Manrope, sans-serif;
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+
+    .login-form > p {
+      color: var(--muted);
+      margin: 0 0 28px;
+    }
+
+    .login-form .field input {
+      height: 48px;
+    }
+
+    .login-error {
+      min-height: 20px;
+      color: var(--red);
+      font-size: 12px;
+    }
+
+    .role-hint {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 11px;
+      background: #f5f7fb;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .brand-name {
+      font-family: Manrope, sans-serif;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38ad79, #17233c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 236px 1fr;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 8px 38px;
+      font-family: Manrope, sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #63c99a, #24966a);
+      display: grid;
+      place-items: center;
+      color: white;
+      box-shadow: 0 8px 18px rgba(56, 173, 121, .25);
+    }
+
+    .brand-mark svg {
+      width: 21px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #7b8497;
+      border-radius: 11px;
+      padding: 12px 13px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 600;
+    }
+
+    .nav button.active {
+      background: #edf7f2;
+      color: var(--green-dark);
+    }
+
+    .nav svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 8px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    main {
+      padding: 26px 34px 40px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .topbar h1 {
+      font-family: Manrope, sans-serif;
+      font-size: 28px;
+      margin: 0 0 3px;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 7px 10px 7px 8px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #d7efe3;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    .profile strong,
+    .profile span {
+      display: block;
+    }
+
+    .profile strong {
+      font-size: 13px;
+    }
+
+    .profile span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .logout-btn {
+      border: 0;
+      border-radius: 9px;
+      background: #f1f4f8;
+      color: #647087;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .profile-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-head h2 {
+      font-family: Manrope, sans-serif;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .card-head small {
+      color: var(--muted);
+    }
+
+    .noise-card {
+      min-height: 440px;
+    }
+
+    .noise-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 18px 22px 22px;
+    }
+
+    .meter-wrap {
+      position: relative;
+      width: 190px;
+      height: 330px;
+    }
+
+    .meter-shell {
+      position: absolute;
+      inset: 0;
+      border-radius: 95px 95px 24px 24px;
+      border: 10px solid #edf1f6;
+      border-bottom-width: 16px;
+      overflow: hidden;
+      background: #f9fafc;
+      box-shadow: inset 0 0 0 2px #dde4ee;
+    }
+
+    .meter-ticks {
+      position: absolute;
+      inset: 18px 16px 20px;
+      z-index: 3;
+      border-radius: 80px 80px 16px 16px;
+    }
+
+    .tick {
+      position: absolute;
+      right: 0;
+      width: 24px;
+      border-top: 2px solid rgba(23, 35, 60, .24);
+    }
+
+    .tick span {
+      position: absolute;
+      right: 30px;
+      top: -8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #657087;
+    }
+
+    .meter-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(to top, #38ad79 0%, #85c96d 55%, #e4ad32 70%, #e65a67 100%);
+      transition: height .18s ease, background .25s;
+      z-index: 1;
+    }
+
+    .meter-gloss {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .28), transparent 25%, rgba(255, 255, 255, .12) 70%, rgba(255, 255, 255, .24));
+    }
+
+    .db-readout {
+      text-align: center;
+      min-width: 150px;
+    }
+
+    .db-readout strong {
+      display: block;
+      font-family: Manrope, sans-serif;
+      font-size: 58px;
+      line-height: 1;
+    }
+
+    .db-readout span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 18px;
+      border-radius: 99px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .status-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-tenang {
+      background: #eaf7f1;
+      color: var(--green-dark);
+    }
+
+    .status-berisik {
+      background: #fff6dc;
+      color: #a97a10;
+    }
+
+    .status-ribut {
+      background: #fdecef;
+      color: #b53a48;
+    }
+
+    .mic-btn {
+      margin-top: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ink);
+      color: white;
+      padding: 11px 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .balance-card {
+      background: linear-gradient(135deg, #1b6d55, #2d9c70);
+      color: white;
+      padding: 20px;
+      min-height: 138px;
+    }
+
+    .balance-card .card-label {
+      font-size: 12px;
+      opacity: .75;
+    }
+
+    .balance-card strong {
+      display: block;
+      font-family: Manrope, sans-serif;
+      font-size: 28px;
+      margin: 9px 0 13px;
+    }
+
+    .balance-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .balance-row div {
+      flex: 1;
+      border-top: 1px solid rgba(255, 255, 255, .25);
+      padding-top: 9px;
+    }
+
+    .balance-row small {
+      display: block;
+      opacity: .75;
+    }
+
+    .balance-row b {
+      font-size: 14px;
+    }
+
+    .task-mini {
+      min-height: 284px;
+    }
+
+    .task-mini-list {
+      padding: 10px 16px;
+    }
+
+    .mini-task {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid #f1f3f7;
+    }
+
+    .mini-task:last-child {
+      border: 0;
+    }
+
+    .mini-task input {
+      accent-color: var(--green);
+      width: 17px;
+      height: 17px;
+    }
+
+    .mini-task span {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .mini-task small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .primary-btn {
+      border: 0;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
+      padding: 9px 12px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toolbar input {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      width: 260px;
+    }
+
+    .task-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+    }
+
+    .task-list {
+      padding: 8px 20px;
+    }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) minmax(145px, auto) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f2f6;
+    }
+
+    .task-item:last-child {
+      border: 0;
+    }
+
+    .check {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #bdc6d4;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .check.checked {
+      background: var(--green);
+      border-color: var(--green);
+      position: relative;
+    }
+
+    .check.checked:after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 5px;
+      height: 9px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .task-info {
+      min-width: 0;
+    }
+
+    .task-info strong {
+      display: block;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .task-info small {
+      color: var(--muted);
+    }
+
+    .task-deadline {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .task-deadline input {
+      width: 145px;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .task-deadline input:focus {
+      outline: 2px solid rgba(56, 173, 121, .2);
+      border-color: var(--green);
+    }
+
+    .completed-panel {
+      border-left: 1px solid var(--line);
+      padding: 16px 18px;
+    }
+
+    .completed-panel h3 {
+      font-size: 14px;
+      margin: 4px 0 12px;
+    }
+
+    .completed-item {
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      border-radius: 9px;
+      background: #eef8f3;
+      color: #557064;
+      font-size: 12px;
+    }
+
+    .inline-task-form {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px 6px;
+    }
+
+    .inline-task-form input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .inline-task-form input[type=date] {
+      flex: 0 0 165px;
+    }
+
+    .finance-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 16px;
+    }
+
+    .stat small {
+      color: var(--muted);
+    }
+
+    .stat strong {
+      display: block;
+      font-family: Manrope, sans-serif;
+      font-size: 21px;
+      margin-top: 7px;
+    }
+
+    .stat.in strong {
+      color: var(--green-dark);
+    }
+
+    .stat.out strong {
+      color: var(--red);
+    }
+
+    .finance-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+    }
+
+    .form-card {
+      padding: 18px;
+    }
+
+    .form-card h2 {
+      font-size: 16px;
+      margin: 0 0 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+      outline: none;
+      width: 100%;
+    }
+
+    .field input:focus {
+      border-color: #86bea5;
+    }
+
+    .full-btn {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f0f2f6;
+      font-size: 13px;
+    }
+
+    .delete-btn {
+      border: 0;
+      background: #fff0f1;
+      color: #bc4552;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .income {
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .expense {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 35, 60, .35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(440px, calc(100% - 32px));
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 25px 70px rgba(20, 34, 61, .25);
+    }
+
+    .modal-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #fdecef;
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-size: 27px;
+    }
+
+    .modal-box h2 {
+      font-family: Manrope, sans-serif;
+      margin: 8px 0;
+    }
+
+    .modal-box p {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .deadline-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .delete-btn.danger-btn {
+      padding: 10px 14px;
+      background: #d94b58;
+      color: white;
+      font-weight: 700;
+    }
+
+    .delete-btn.danger-btn:hover {
+      background: #bd3946;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: white;
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      transform: translateY(80px);
+      transition: .25s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 78px 1fr;
+      }
+
+      .sidebar {
+        padding: 24px 12px;
+      }
+
+      .brand {
+        margin-inline: auto;
+      }
+
+      .brand span,
+      .nav button span,
+      .sidebar-foot {
+        display: none;
+      }
+
+      .nav button {
+        justify-content: center;
+      }
+
+      .grid,
+      .task-layout,
+      .finance-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .completed-panel {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 700px) {
+      main {
+        padding: 20px 16px;
+      }
+
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        position: fixed;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        height: 66px;
+        border-right: 0;
+        border-top: 1px solid var(--line);
+        padding: 8px;
+      }
+
+      .brand,
+      .sidebar-foot {
+        display: none;
+      }
+
+      .nav {
+        grid-template-columns: repeat(4, 1fr);
+        height: 100%;
+      }
+
+      .nav button {
+        padding: 8px;
+        justify-content: center;
+      }
+
+      .nav button span {
+        display: none;
+      }
+
+      .topbar h1 {
+        font-size: 22px;
+      }
+
+      .profile {
+        display: none;
+      }
+
+      .noise-body {
+        gap: 12px;
+      }
+
+      .meter-wrap {
+        width: 150px;
+        height: 290px;
+      }
+
+      .db-readout strong {
+        font-size: 44px;
+      }
+
+      .grid {
+        gap: 12px;
+      }
+
+      .finance-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar input {
+        width: 160px;
+      }
+
+      .task-item {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+
+      .task-deadline {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .task-item > .delete-btn {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .inline-task-form {
+        flex-wrap: wrap;
+      }
+
+      .inline-task-form input[type=date] {
+        flex: 1 1 140px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .login-box {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .login-side {
+        display: none;
+      }
+
+      .login-form {
+        padding: 38px 28px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -106,55 +1065,159 @@
       <form class="login-form" id="loginForm">
         <h1>Masuk ke SERENIA</h1>
         <p>Gunakan akun kelas untuk melanjutkan.</p>
-        <div class="field"><label>Nama pengguna</label><input id="loginUser" autocomplete="username" required placeholder="Contoh: guru"></div>
-        <div class="field"><label>Kata sandi</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"></div>
+        <div class="field">
+          <label for="loginUser">Nama pengguna</label>
+          <input id="loginUser" autocomplete="username" required placeholder="Contoh: guru">
+        </div>
+        <div class="field">
+          <label for="loginPass">Kata sandi</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi">
+        </div>
         <div class="login-error" id="loginError"></div>
         <button class="primary-btn full-btn" type="submit">Masuk Sekarang</button>
-        <div class="role-hint"><b>Akun demo:</b><br>guru / guru123<br>bendahara / kas123<br>murid / murid123</div>
+        <div class="role-hint">
+          <b>Akun demo:</b><br>
+          guru / guru123<br>
+          bendahara / kas123<br>
+          murid / murid123
+        </div>
       </form>
     </div>
   </div>
+
   <div class="app">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14c2-5 6-8 11-9l5-2-1 5c-1 5-4 9-9 11l-6 1 2-6Z"/><path d="M9 15c2-3 4-5 7-7"/></svg>
-      </div><span class="brand-name">SERENIA</span></div>
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 14c2-5 6-8 11-9l5-2-1 5c-1 5-4 9-9 11l-6 1 2-6Z"/>
+            <path d="M9 15c2-3 4-5 7-7"/>
+          </svg>
+        </div>
+        <span class="brand-name">SERENIA</span>
+      </div>
       <nav class="nav">
-        <button class="active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Beranda</span></button>
-        <button data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l2 2 4-5"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg><span>Tugas</span></button>
-        <button data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 10h5M7 15h4"/></svg><span>Kas Kelas</span></button>
-        <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 3a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 3h4l.4-3a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z"/></svg><span>Pengaturan</span></button>
+        <button class="active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="2"/>
+            <rect x="14" y="3" width="7" height="7" rx="2"/>
+            <rect x="3" y="14" width="7" height="7" rx="2"/>
+            <rect x="14" y="14" width="7" height="7" rx="2"/>
+          </svg>
+          <span>Beranda</span>
+        </button>
+        <button data-view="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l2 2 4-5"/>
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+          </svg>
+          <span>Tugas</span>
+        </button>
+        <button data-view="finance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="6" width="18" height="13" rx="3"/>
+            <path d="M16 10h5M7 15h4"/>
+          </svg>
+          <span>Kas Kelas</span>
+        </button>
+        <button data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 3a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 3h4l.4-3a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z"/>
+          </svg>
+          <span>Pengaturan</span>
+        </button>
       </nav>
-      <div class="sidebar-foot">SERENIA v1.0<br>Kondisi kelas, tercatat.</div>
+      <div class="sidebar-foot">
+        SERENIA v1.0<br>
+        Kondisi kelas, tercatat.
+      </div>
     </aside>
+
     <main>
-      <header class="topbar"><div><h1 id="pageTitle">Beranda</h1><p id="dateText"></p></div><div class="profile-wrap"><div class="profile"><div class="avatar">K</div><div><strong>Pengelola Kelas</strong><span>Administrator</span></div></div><button class="logout-btn" id="logoutBtn">Keluar</button></div></header>
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Beranda</h1>
+          <p id="dateText"></p>
+        </div>
+        <div class="profile-wrap">
+          <div class="profile">
+            <div class="avatar">K</div>
+            <div>
+              <strong>Pengelola Kelas</strong>
+              <span>Administrator</span>
+            </div>
+          </div>
+          <button class="logout-btn" id="logoutBtn">Keluar</button>
+        </div>
+      </header>
 
       <section id="dashboard" class="view active">
         <div class="grid">
           <div class="card noise-card">
-            <div class="card-head"><h2>Pendeteksi Kebisingan</h2><small id="micStatus">Microphone belum aktif</small></div>
+            <div class="card-head">
+              <h2>Pendeteksi Kebisingan</h2>
+              <small id="micStatus">Microphone belum aktif</small>
+            </div>
             <div class="noise-body">
               <div class="meter-wrap">
                 <div class="meter-shell">
-                  <div class="meter-fill" id="meterFill"></div><div class="meter-gloss"></div>
-                  <div class="meter-ticks">
-                    <div class="tick" style="top:0"><span>85</span></div><div class="tick" style="top:16.66%"><span>75</span></div><div class="tick" style="top:33.33%"><span>60</span></div><div class="tick" style="top:50%"><span>50</span></div><div class="tick" style="top:66.66%"><span>35</span></div><div class="tick" style="top:83.33%"><span>20</span></div><div class="tick" style="top:100%"><span>0</span></div>
-                  </div>
+                  <div class="meter-fill" id="meterFill"></div>
+                  <div class="meter-gloss"></div>
+                  <div class="meter-ticks"></div>
                 </div>
               </div>
-              <div class="db-readout"><strong id="dbValue">0</strong><span>dB</span><br><div class="status-pill status-tenang" id="statusPill"><i></i><b id="statusText">TENANG</b></div><br><button class="mic-btn" id="micBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Aktifkan Microphone</span></button></div>
+              <div class="db-readout">
+                <strong id="dbValue">0</strong>
+                <span>dB</span>
+                <br>
+                <div class="status-pill status-tenang" id="statusPill">
+                  <i></i>
+                  <b id="statusText">TENANG</b>
+                </div>
+                <br>
+                <button class="mic-btn" id="micBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="3" width="6" height="12" rx="3"/>
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+                  </svg>
+                  <span>Aktifkan Microphone</span>
+                </button>
+              </div>
             </div>
           </div>
           <div class="side-stack">
-            <div class="card balance-card"><div class="card-label">Saldo Kas Kelas</div><strong id="dashBalance">Rp 0</strong><div class="balance-row"><div><small>Pemasukan</small><b id="dashIncome">Rp 0</b></div><div><small>Pengeluaran</small><b id="dashExpense">Rp 0</b></div></div></div>
-            <div class="card task-mini"><div class="card-head"><h2>Daftar Tugas</h2><small id="taskCount">0 tugas</small></div><div class="task-mini-list" id="dashTasks"></div></div>
+            <div class="card balance-card">
+              <div class="card-label">Saldo Kas Kelas</div>
+              <strong id="dashBalance">Rp 0</strong>
+              <div class="balance-row">
+                <div>
+                  <small>Pemasukan</small>
+                  <b id="dashIncome">Rp 0</b>
+                </div>
+                <div>
+                  <small>Pengeluaran</small>
+                  <b id="dashExpense">Rp 0</b>
+                </div>
+              </div>
+            </div>
+            <div class="card task-mini">
+              <div class="card-head">
+                <h2>Daftar Tugas</h2>
+                <small id="taskCount">0 tugas</small>
+              </div>
+              <div class="task-mini-list" id="dashTasks"></div>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="tasks" class="view">
-        <div class="card"><div class="card-head"><h2>Pengelolaan Tugas</h2><button class="ghost-btn" id="clearCompleted">Hapus yang selesai</button></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Pengelolaan Tugas</h2>
+            <button class="ghost-btn" id="clearCompleted">Hapus yang selesai</button>
+          </div>
           <div class="task-layout">
             <div>
               <form class="inline-task-form" id="inlineTaskForm" style="display:none">
@@ -162,145 +1225,416 @@
                 <input id="newTaskDeadline" type="date" aria-label="Deadline tugas (khusus guru)">
                 <button class="primary-btn" type="submit">Tambah</button>
               </form>
-              <div class="toolbar" style="padding:14px 20px 4px"><input id="taskSearch" placeholder="Cari nama atau kata dari tugas..." /></div>
-              <h3 style="font-size:13px;margin:10px 20px 0">Daftar Tugas</h3>
+              <div class="toolbar" style="padding: 14px 20px 4px">
+                <input id="taskSearch" placeholder="Cari nama atau kata dari tugas...">
+              </div>
+              <h3 style="font-size: 13px; margin: 10px 20px 0">Daftar Tugas</h3>
               <div class="task-list" id="taskList"></div>
             </div>
-            <aside class="completed-panel"><h3>Tugas Selesai</h3><div id="completedList"></div></aside>
+            <aside class="completed-panel">
+              <h3>Tugas Selesai</h3>
+              <div id="completedList"></div>
+            </aside>
           </div>
         </div>
       </section>
 
       <section id="finance" class="view">
-        <div class="finance-summary"><div class="stat"><small>Saldo Saat Ini</small><strong id="financeBalance">Rp 0</strong></div><div class="stat in"><small>Total Pemasukan</small><strong id="financeIncome">Rp 0</strong></div><div class="stat out"><small>Total Pengeluaran</small><strong id="financeExpense">Rp 0</strong></div></div>
-        <div class="finance-layout"><form class="card form-card" id="financeForm"><h2>Catat Transaksi</h2><div class="field"><label>Keterangan</label><input id="cashDesc" maxlength="160" required placeholder="Contoh: Iuran kelas"></div><div class="field"><label>Jenis Transaksi</label><select id="cashType"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="cashAmount" type="number" min="1" step="1" required placeholder="0"></div><div class="field"><label>Tanggal</label><input id="cashDate" type="date" required></div><button class="primary-btn full-btn" type="submit">Simpan Transaksi</button></form>
-          <div class="card"><div class="card-head"><h2>Riwayat Transaksi</h2><small id="transactionCount">0 transaksi</small></div><div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th></th></tr></thead><tbody id="cashTable"></tbody></table></div></div>
+        <div class="finance-summary">
+          <div class="stat">
+            <small>Saldo Saat Ini</small>
+            <strong id="financeBalance">Rp 0</strong>
+          </div>
+          <div class="stat in">
+            <small>Total Pemasukan</small>
+            <strong id="financeIncome">Rp 0</strong>
+          </div>
+          <div class="stat out">
+            <small>Total Pengeluaran</small>
+            <strong id="financeExpense">Rp 0</strong>
+          </div>
+        </div>
+        <div class="finance-layout">
+          <form class="card form-card" id="financeForm">
+            <h2>Catat Transaksi</h2>
+            <div class="field">
+              <label for="cashDesc">Keterangan</label>
+              <input id="cashDesc" maxlength="160" required placeholder="Contoh: Iuran kelas">
+            </div>
+            <div class="field">
+              <label for="cashType">Jenis Transaksi</label>
+              <select id="cashType">
+                <option value="income">Pemasukan</option>
+                <option value="expense">Pengeluaran</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cashAmount">Jumlah (Rp)</label>
+              <input id="cashAmount" type="number" min="1" step="1" required placeholder="0">
+            </div>
+            <div class="field">
+              <label for="cashDate">Tanggal</label>
+              <input id="cashDate" type="date" required>
+            </div>
+            <button class="primary-btn full-btn" type="submit">Simpan Transaksi</button>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Riwayat Transaksi</h2>
+              <small id="transactionCount">0 transaksi</small>
+            </div>
+            <div style="overflow-x: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Keterangan</th>
+                    <th>Jenis</th>
+                    <th>Jumlah</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cashTable"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="settings" class="view"><div class="card" style="padding:20px;max-width:620px"><div class="card-head" style="padding:0 0 14px"><h2>Pengaturan Pendeteksi</h2></div><div class="field"><label for="sensitivity">Sensitivitas Mikrofon</label><select id="sensitivity"><option value="1">Normal (disarankan)</option><option value="1.15">Lebih Sensitif</option><option value="0.85">Kurang Sensitif</option></select></div><div class="field"><label for="yellowThreshold">Ambang Hening (batas hijau)</label><input type="number" id="yellowThreshold" value="60" min="0" max="99"></div><div class="field"><label for="redThreshold">Ambang Ribut (batas atas merah)</label><input type="number" id="redThreshold" value="75" min="1" max="100"></div><button class="primary-btn" id="saveSettings">Simpan Pengaturan</button></div></section>
+      <section id="settings" class="view">
+        <div class="card" style="padding: 20px; max-width: 620px">
+          <div class="card-head" style="padding: 0 0 14px">
+            <h2>Pengaturan Pendeteksi</h2>
+          </div>
+          <div class="field">
+            <label for="sensitivity">Sensitivitas Mikrofon</label>
+            <select id="sensitivity">
+              <option value="1">Normal (disarankan)</option>
+              <option value="1.15">Lebih Sensitif</option>
+              <option value="0.85">Kurang Sensitif</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="yellowThreshold">Ambang Hening (batas hijau)</label>
+            <input type="number" id="yellowThreshold" value="60" min="0" max="99">
+          </div>
+          <div class="field">
+            <label for="redThreshold">Ambang Ribut (batas atas merah)</label>
+            <input type="number" id="redThreshold" value="75" min="1" max="100">
+          </div>
+          <button class="primary-btn" id="saveSettings">Simpan Pengaturan</button>
+        </div>
+      </section>
     </main>
   </div>
 
-  <div class="modal" id="noiseModal"><div class="modal-box"><div class="modal-icon">!</div><h2>Kelas Mulai Ribut</h2><p id="modalDb">Tingkat suara telah melewati 75 dB.</p><button class="primary-btn" id="closeModal">Pahami</button></div></div>
-  <div class="modal" id="deadlineModal" role="alertdialog" aria-modal="true" aria-labelledby="deadlineModalTitle" aria-describedby="deadlineModalMessage"><div class="modal-box"><div class="modal-icon">!</div><h2 id="deadlineModalTitle">Deadline tugas tiba</h2><p id="deadlineModalMessage"></p><div class="deadline-actions"><button class="delete-btn danger-btn" id="deleteDeadlineTask" type="button">Hapus tugas ini</button><button class="ghost-btn" id="dismissDeadline" type="button">Nanti</button></div></div></div>
+  <div class="modal" id="noiseModal">
+    <div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="noiseModalTitle" aria-describedby="modalDb">
+      <div class="modal-icon">!</div>
+      <h2 id="noiseModalTitle">Kelas Mulai Ribut</h2>
+      <p id="modalDb">Tingkat suara telah melewati 75 dB.</p>
+      <button class="primary-btn" id="closeModal">Pahami</button>
+    </div>
+  </div>
+  <div
+    class="modal"
+    id="deadlineModal"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="deadlineModalTitle"
+    aria-describedby="deadlineModalMessage"
+  >
+    <div class="modal-box">
+      <div class="modal-icon">!</div>
+      <h2 id="deadlineModalTitle">Deadline tugas tiba</h2>
+      <p id="deadlineModalMessage"></p>
+      <div class="deadline-actions">
+        <button class="delete-btn danger-btn" id="deleteDeadlineTask" type="button">Hapus tugas ini</button>
+        <button class="ghost-btn" id="dismissDeadline" type="button">Nanti</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <script>
-    const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-    const storage={get:key=>JSON.parse(localStorage.getItem(key)||"[]"),set:(key,value)=>localStorage.setItem(key,JSON.stringify(value))};
-    let tasks=storage.get("serenia_tasks"),cash=storage.get("serenia_cash");
-    let settings=Object.assign({sensitivity:1,yellow:60,red:75},JSON.parse(localStorage.getItem("serenia_settings")||"{}"));
-    const deadlineDismissed=new Set(JSON.parse(sessionStorage.getItem("serenia_due_dismissed")||"[]"));
-    let activeDeadlineTaskId=null,activeDeadlineKey=null;
-    const rupiah=n=>"Rp "+Number(n).toLocaleString("id-ID");
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => document.querySelectorAll(selector);
+    const storage = {
+      get: (key) => JSON.parse(localStorage.getItem(key) || "[]"),
+      set: (key, value) => localStorage.setItem(key, JSON.stringify(value))
+    };
+
+    let tasks = storage.get("serenia_tasks");
+    let cash = storage.get("serenia_cash");
+    let settings = {
+      sensitivity: 1,
+      yellow: 60,
+      red: 75,
+      ...JSON.parse(localStorage.getItem("serenia_settings") || "{}")
+    };
+
+    const deadlineDismissed = new Set(
+      JSON.parse(sessionStorage.getItem("serenia_due_dismissed") || "[]")
+    );
+    let activeDeadlineTaskId = null;
+    let activeDeadlineKey = null;
+
+    const rupiah = (amount) => "Rp " + Number(amount).toLocaleString("id-ID");
+
     $("#cashDate").value=todayDateKey();
     $("#dateText").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
     $("#yellowThreshold").value=settings.yellow;$("#redThreshold").value=settings.red;$("#sensitivity").value=settings.sensitivity;
 
-    const accounts={
-      guru:{password:"guru123",role:"guru",name:"Guru Kelas"},
-      bendahara:{password:"kas123",role:"bendahara",name:"Bendahara"},
-      murid:{password:"murid123",role:"murid",name:"Siswa"}
+    const accounts = {
+      guru: { password: "guru123", role: "guru", name: "Guru Kelas" },
+      bendahara: { password: "kas123", role: "bendahara", name: "Bendahara" },
+      murid: { password: "murid123", role: "murid", name: "Siswa" }
     };
-    function updateProfile(role,name){
-      sessionStorage.setItem("serenia_role",role);
-      sessionStorage.setItem("serenia_name",name);
-      $(".profile strong").textContent=name;
-      $(".profile span").textContent=role==="guru"?"Pengajar":role==="bendahara"?"Pengurus Keuangan":"Siswa";
+
+    function updateProfile(role, name) {
+      sessionStorage.setItem("serenia_role", role);
+      sessionStorage.setItem("serenia_name", name);
+      $(".profile strong").textContent = name;
+      $(".profile span").textContent =
+        role === "guru" ? "Pengajar" : role === "bendahara" ? "Pengurus Keuangan" : "Siswa";
     }
 
-    function switchView(name){
-      const role=sessionStorage.getItem("serenia_role");
-      if(role==="murid"&&!["tasks","settings"].includes(name))name="tasks";
-      if(role==="bendahara"&&!["dashboard","finance","settings"].includes(name))name="dashboard";
-      $$(".view").forEach(v=>v.classList.remove("active"));$("#"+name).classList.add("active");
-      $$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
-      $("#pageTitle").textContent={dashboard:"Beranda",tasks:"Daftar Tugas",finance:"Kas Kelas",settings:"Pengaturan"}[name];
+    function switchView(name) {
+      const role = sessionStorage.getItem("serenia_role");
+      if (role === "murid" && !["dashboard", "tasks", "settings"].includes(name)) {
+        name = "dashboard";
+      }
+      if (role === "bendahara" && !["dashboard", "finance", "settings"].includes(name)) {
+        name = "dashboard";
+      }
+
+      $$(".view").forEach((view) => view.classList.remove("active"));
+      $("#" + name).classList.add("active");
+      $$(".nav button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.view === name);
+      });
+
+      const pageTitles = {
+        dashboard: "Beranda",
+        tasks: "Daftar Tugas",
+        finance: "Kas Kelas",
+        settings: "Pengaturan"
+      };
+      $("#pageTitle").textContent = pageTitles[name];
     }
-    function applyRole(role){
-      const allowedViews=role==="murid"?["tasks","settings"]:role==="bendahara"?["dashboard","finance","settings"]:["dashboard","tasks","finance","settings"];
-      $$(".nav button").forEach(button=>{button.hidden=!allowedViews.includes(button.dataset.view)});
-      $("#dashboard .noise-card").hidden=role!=="guru";
-      $("#dashboard .balance-card").hidden=role==="murid";
-      $("#dashboard .task-mini").hidden=role==="bendahara";
-      $("#dashboard .grid").style.gridTemplateColumns=role==="guru"?"":"1fr";
-      $("#dashboard .side-stack").style.gridTemplateColumns=role==="guru"?"":"1fr";
-      $("#inlineTaskForm").style.display=role==="guru"?"flex":"none";
-      $("#clearCompleted").hidden=role!=="guru";
-      $("#financeForm").hidden=role==="murid";
-      $("#cashTable").closest(".card").hidden=role==="murid";
+
+    function applyRole(role) {
+      const allowedViews = {
+        guru: ["dashboard", "tasks", "finance", "settings"],
+        bendahara: ["dashboard", "finance", "settings"],
+        murid: ["dashboard", "tasks", "settings"]
+      }[role];
+
+      $$(".nav button").forEach((button) => {
+        button.hidden = !allowedViews.includes(button.dataset.view);
+      });
+      $("#dashboard .noise-card").hidden = role === "bendahara";
+      $("#dashboard .balance-card").hidden = false;
+      $("#dashboard .balance-row").hidden = role === "murid";
+      $("#dashboard .task-mini").hidden = role === "bendahara";
+      $("#dashboard .grid").style.gridTemplateColumns = role === "bendahara" ? "1fr" : "";
+      $("#inlineTaskForm").style.display = role === "guru" ? "flex" : "none";
+      $("#clearCompleted").hidden = role !== "guru";
+      $("#financeForm").hidden = role === "murid";
+      $("#cashTable").closest(".card").hidden = role === "murid";
+      $("#micBtn").disabled = role === "murid" && Boolean(stream);
+      $("#micBtn").title = role === "murid" && stream
+        ? "Mikrofon hanya dapat dimatikan oleh guru atau saat keluar."
+        : "";
     }
-    $("#loginForm").onsubmit=e=>{
-      e.preventDefault();
-      $("#loginError").textContent="";
-      const username=$("#loginUser").value.trim().toLowerCase(),account=accounts[username];
-      if(!account||account.password!==$("#loginPass").value){$("#loginError").textContent="Nama pengguna atau kata sandi salah.";return}
-      updateProfile(account.role,account.name);
+
+    $("#loginForm").onsubmit = (event) => {
+      event.preventDefault();
+      $("#loginError").textContent = "";
+
+      const username = $("#loginUser").value.trim().toLowerCase();
+      const account = accounts[username];
+      if (!account || account.password !== $("#loginPass").value) {
+        $("#loginError").textContent = "Nama pengguna atau kata sandi salah.";
+        return;
+      }
+
+      updateProfile(account.role, account.name);
       applyRole(account.role);
       $("#loginScreen").classList.add("hidden");
-      switchView(account.role==="murid"?"tasks":"dashboard");
+      switchView("dashboard");
     };
-    $("#logoutBtn").onclick=()=>{
+    $("#logoutBtn").onclick = () => {
       sessionStorage.removeItem("serenia_role");
       sessionStorage.removeItem("serenia_name");
       closeDeadlineNotice(false);
-      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cancelAnimationFrame(animationFrame)}
-      $("#loginUser").value="";
-      $("#loginPass").value="";
-      $("#loginError").textContent="";
+      stopMicrophone();
+
+      $("#loginUser").value = "";
+      $("#loginPass").value = "";
+      $("#loginError").textContent = "";
       $("#loginScreen").classList.remove("hidden");
     };
-    $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+    $$(".nav button").forEach((button) => {
+      button.onclick = () => switchView(button.dataset.view);
+    });
 
-    function renderTasks(){
-      const q=($("#taskSearch")?.value||"").trim().toLowerCase();
-      const visible=q?tasks.filter(t=>t.title.toLowerCase().includes(q)).sort((a,b)=>a.title.toLowerCase().indexOf(q)-b.title.toLowerCase().indexOf(q)):tasks;
-      const isTeacher=sessionStorage.getItem("serenia_role")==="guru";
-      $("#taskCount").textContent=`${tasks.filter(t=>!t.done).length} tugas aktif`;
-      $("#dashTasks").innerHTML=(tasks.filter(t=>!t.done).map(t=>`<div class="mini-task"><input type="checkbox" ${isTeacher?"":"disabled"} onchange="toggleTask('${escapeAttr(t.id)}',true)"><div style="flex:1"><span style="display:block">${escapeHtml(t.title)}</span>${t.deadline?`<small>Deadline: ${escapeHtml(formatDeadline(t.deadline))}</small>`:""}</div></div>`).join(""))||'<div class="mini-task" style="color:#94a0b2">Belum ada tugas aktif</div>';
-      $("#taskList").innerHTML=visible.map(t=>`<div class="task-item"><button class="check ${t.done?"checked":""}" onclick="toggleTask('${escapeAttr(t.id)}')" ${isTeacher?"":"disabled"} aria-label="${t.done?"Batalkan tugas selesai":"Tandai tugas selesai"}"></button><div class="task-info"><strong>${escapeHtml(t.title)}</strong><small>${t.done?"Diselesaikan":"Belum diselesaikan"} · ${escapeHtml(t.date||"")}</small></div>${isTeacher?`<label class="task-deadline"><span>Deadline</span><input type="date" class="task-deadline-input" data-task-id="${escapeAttr(t.id)}" value="${escapeAttr(t.deadline||"")}" aria-label="Deadline ${escapeAttr(t.title)}"></label>`:`<div class="task-deadline">${t.deadline?`Deadline: ${escapeHtml(formatDeadline(t.deadline))}`:"Belum ada deadline"}</div>`}<button class="delete-btn" onclick="deleteTask('${escapeAttr(t.id)}')" ${isTeacher?"":"hidden"}>Hapus</button></div>`).join("")||'<div style="padding:20px;color:#94a0b2">Tidak ada tugas yang cocok.</div>';
-      $("#completedList").innerHTML=tasks.filter(t=>t.done).map(t=>`<div class="completed-item">✓ ${escapeHtml(t.title)}</div>`).join("")||'<div style="color:#94a0b2;font-size:12px">Belum ada tugas selesai.</div>';
+    function renderTasks() {
+      const query = ($("#taskSearch")?.value || "").trim().toLowerCase();
+      const visibleTasks = query
+        ? tasks
+          .filter((task) => task.title.toLowerCase().includes(query))
+          .sort((first, second) =>
+            first.title.toLowerCase().indexOf(query) - second.title.toLowerCase().indexOf(query)
+          )
+        : tasks;
+      const isTeacher = sessionStorage.getItem("serenia_role") === "guru";
+      const activeTasks = tasks.filter((task) => !task.done);
+      const completedTasks = tasks.filter((task) => task.done);
+
+      $("#taskCount").textContent = `${activeTasks.length} tugas aktif`;
+      $("#dashTasks").innerHTML = activeTasks.map((task) => `
+        <div class="mini-task">
+          <input
+            type="checkbox"
+            ${isTeacher ? "" : "disabled"}
+            onchange="toggleTask('${escapeAttr(task.id)}', true)"
+          >
+          <div style="flex: 1">
+            <span style="display: block">${escapeHtml(task.title)}</span>
+            ${task.deadline
+              ? `<small>Deadline: ${escapeHtml(formatDeadline(task.deadline))}</small>`
+              : ""}
+          </div>
+        </div>
+      `).join("") || '<div class="mini-task" style="color: #94a0b2">Belum ada tugas aktif</div>';
+
+      $("#taskList").innerHTML = visibleTasks.map((task) => `
+        <div class="task-item">
+          <button
+            class="check ${task.done ? "checked" : ""}"
+            onclick="toggleTask('${escapeAttr(task.id)}')"
+            ${isTeacher ? "" : "disabled"}
+            aria-label="${task.done ? "Batalkan tugas selesai" : "Tandai tugas selesai"}"
+          ></button>
+          <div class="task-info">
+            <strong>${escapeHtml(task.title)}</strong>
+            <small>
+              ${task.done ? "Diselesaikan" : "Belum diselesaikan"} ·
+              ${escapeHtml(task.date || "")}
+            </small>
+          </div>
+          ${isTeacher
+            ? `<label class="task-deadline">
+                <span>Deadline</span>
+                <input
+                  type="date"
+                  class="task-deadline-input"
+                  data-task-id="${escapeAttr(task.id)}"
+                  value="${escapeAttr(task.deadline || "")}"
+                  aria-label="Deadline ${escapeAttr(task.title)}"
+                >
+              </label>`
+            : `<div class="task-deadline">
+                ${task.deadline
+                  ? `Deadline: ${escapeHtml(formatDeadline(task.deadline))}`
+                  : "Belum ada deadline"}
+              </div>`
+          }
+          <button
+            class="delete-btn"
+            onclick="deleteTask('${escapeAttr(task.id)}')"
+            ${isTeacher ? "" : "hidden"}
+          >Hapus</button>
+        </div>
+      `).join("") || '<div style="padding: 20px; color: #94a0b2">Tidak ada tugas yang cocok.</div>';
+
+      $("#completedList").innerHTML = completedTasks.map((task) => `
+        <div class="completed-item">✓ ${escapeHtml(task.title)}</div>
+      `).join("") || '<div style="color: #94a0b2; font-size: 12px">Belum ada tugas selesai.</div>';
       checkDeadlineNotifications();
     }
-    function escapeHtml(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
-    function escapeAttr(s){return escapeHtml(s).replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-    function isValidDeadline(value){
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
-      const [year,month,day]=value.split("-").map(Number),date=new Date(year,month-1,day);
-      return date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day;
+    function escapeHtml(value) {
+      const element = document.createElement("div");
+      element.textContent = value;
+      return element.innerHTML;
     }
-    function formatDeadline(value){if(!isValidDeadline(value))return value;const [year,month,day]=value.split("-").map(Number);return new Date(year,month-1,day).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}
-    function todayDateKey(){
-      const date=new Date();
-      return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+    function escapeAttr(value) {
+      return escapeHtml(value)
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
-    function checkDeadlineNotifications(){
-      const modal=$("#deadlineModal");
-      if(sessionStorage.getItem("serenia_role")!=="guru"){
+
+    function isValidDeadline(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year
+        && date.getMonth() === month - 1
+        && date.getDate() === day;
+    }
+
+    function formatDeadline(value) {
+      if (!isValidDeadline(value)) return value;
+
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function todayDateKey() {
+      const date = new Date();
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 10);
+    }
+
+    function checkDeadlineNotifications() {
+      const modal = $("#deadlineModal");
+      if (sessionStorage.getItem("serenia_role") !== "guru") {
         modal.classList.remove("open");
-        activeDeadlineTaskId=null;
-        activeDeadlineKey=null;
+        activeDeadlineTaskId = null;
+        activeDeadlineKey = null;
         return;
       }
-      const today=todayDateKey();
-      if(activeDeadlineTaskId!==null){
-        const activeTask=tasks.find(task=>String(task.id)===activeDeadlineTaskId);
-        const currentKey=activeTask&&String(activeTask.id)+"|"+activeTask.deadline;
-        if(activeTask&&!activeTask.done&&isValidDeadline(activeTask.deadline)&&activeTask.deadline<=today&&activeDeadlineKey===currentKey)return;
+
+      const today = todayDateKey();
+      if (activeDeadlineTaskId !== null) {
+        const activeTask = tasks.find((task) => String(task.id) === activeDeadlineTaskId);
+        const currentKey = activeTask && String(activeTask.id) + "|" + activeTask.deadline;
+        if (
+          activeTask
+          && !activeTask.done
+          && isValidDeadline(activeTask.deadline)
+          && activeTask.deadline <= today
+          && activeDeadlineKey === currentKey
+        ) {
+          return;
+        }
+
         modal.classList.remove("open");
-        activeDeadlineTaskId=null;
-        activeDeadlineKey=null;
+        activeDeadlineTaskId = null;
+        activeDeadlineKey = null;
       }
-      const dueTask=tasks
-        .filter(task=>!task.done&&isValidDeadline(task.deadline)&&task.deadline<=today)
-        .sort((a,b)=>a.deadline.localeCompare(b.deadline))
-        .find(task=>!deadlineDismissed.has(String(task.id)+"|"+task.deadline));
-      if(!dueTask)return;
-      activeDeadlineTaskId=String(dueTask.id);
-      activeDeadlineKey=activeDeadlineTaskId+"|"+dueTask.deadline;
-      $("#deadlineModalTitle").textContent=dueTask.deadline===today?"Deadline tugas hari ini":"Deadline tugas terlewat";
-      $("#deadlineModalMessage").textContent=`Tugas “${dueTask.title}” memiliki deadline ${formatDeadline(dueTask.deadline)}. Anda dapat menghapus tugas ini jika sudah tidak diperlukan.`;
+
+      const dueTask = tasks
+        .filter((task) => !task.done && isValidDeadline(task.deadline) && task.deadline <= today)
+        .sort((first, second) => first.deadline.localeCompare(second.deadline))
+        .find((task) => !deadlineDismissed.has(String(task.id) + "|" + task.deadline));
+      if (!dueTask) return;
+
+      activeDeadlineTaskId = String(dueTask.id);
+      activeDeadlineKey = activeDeadlineTaskId + "|" + dueTask.deadline;
+      $("#deadlineModalTitle").textContent = dueTask.deadline === today
+        ? "Deadline tugas hari ini"
+        : "Deadline tugas terlewat";
+      $("#deadlineModalMessage").textContent =
+        `Tugas “${dueTask.title}” memiliki deadline ${formatDeadline(dueTask.deadline)}. Anda dapat menghapus tugas ini jika sudah tidak diperlukan.`;
       modal.classList.add("open");
       $("#deleteDeadlineTask").focus();
     }
@@ -314,182 +1648,395 @@
       $("#deadlineModal").classList.remove("open");
       checkDeadlineNotifications();
     }
-    function updateTaskDeadline(id,deadline){
-      if(sessionStorage.getItem("serenia_role")!=="guru"){toast("Hanya akun guru yang dapat mengubah deadline.");renderTasks();return}
-      if(deadline&&!isValidDeadline(deadline)){toast("Tanggal deadline tidak valid.");renderTasks();return}
-      const task=tasks.find(item=>String(item.id)===String(id));
-      if(!task)return;
-      task.deadline=deadline||"";
-      storage.set("serenia_tasks",tasks);
+    function updateTaskDeadline(id, deadline) {
+      if (sessionStorage.getItem("serenia_role") !== "guru") {
+        toast("Hanya akun guru yang dapat mengubah deadline.");
+        renderTasks();
+        return;
+      }
+      if (deadline && !isValidDeadline(deadline)) {
+        toast("Tanggal deadline tidak valid.");
+        renderTasks();
+        return;
+      }
+
+      const task = tasks.find((item) => String(item.id) === String(id));
+      if (!task) return;
+
+      task.deadline = deadline || "";
+      storage.set("serenia_tasks", tasks);
       renderTasks();
-      toast(deadline?"Deadline tugas diperbarui":"Deadline tugas dihapus");
+      toast(deadline ? "Deadline tugas diperbarui" : "Deadline tugas dihapus");
     }
-    $("#taskList").addEventListener("change",event=>{
-      if(event.target.matches(".task-deadline-input"))updateTaskDeadline(event.target.dataset.taskId,event.target.value);
+    $("#taskList").addEventListener("change", (event) => {
+      if (event.target.matches(".task-deadline-input")) {
+        updateTaskDeadline(event.target.dataset.taskId, event.target.value);
+      }
     });
-    window.toggleTask=(id,done=false)=>{
-      if(sessionStorage.getItem("serenia_role")!=="guru")return;
-      const task=tasks.find(item=>item.id===id);
-      if(!task)return;
-      task.done=done?true:!task.done;
-      storage.set("serenia_tasks",tasks);
+    window.toggleTask = (id, done = false) => {
+      if (sessionStorage.getItem("serenia_role") !== "guru") return;
+
+      const task = tasks.find((item) => item.id === id);
+      if (!task) return;
+
+      task.done = done ? true : !task.done;
+      storage.set("serenia_tasks", tasks);
       renderTasks();
     };
-    window.deleteTask=id=>{
-      if(sessionStorage.getItem("serenia_role")!=="guru")return;
-      tasks=tasks.filter(item=>item.id!==id);
-      storage.set("serenia_tasks",tasks);
+    window.deleteTask = (id) => {
+      if (sessionStorage.getItem("serenia_role") !== "guru") return;
+
+      tasks = tasks.filter((item) => item.id !== id);
+      storage.set("serenia_tasks", tasks);
       renderTasks();
       toast("Tugas dihapus");
     };
-    $("#taskSearch").oninput=renderTasks;
-    $("#inlineTaskForm").onsubmit=async e=>{
-      e.preventDefault();
-      if(sessionStorage.getItem("serenia_role")!=="guru"){toast("Hanya akun guru yang dapat menambahkan tugas.");return}
-      const title=$("#newTaskInput").value.trim();
-      if(title){
-        const deadline=$("#newTaskDeadline").value;
-        if(deadline&&!isValidDeadline(deadline)){toast("Tanggal deadline tidak valid.");return}
-        tasks.unshift({id:String(Date.now()),title,done:false,date:new Date().toLocaleDateString("id-ID"),deadline});
-        storage.set("serenia_tasks",tasks);
-        $("#newTaskInput").value="";
-        $("#newTaskDeadline").value="";
-        renderTasks();
-        toast("Tugas berhasil ditambahkan");
+    $("#taskSearch").oninput = renderTasks;
+    $("#inlineTaskForm").onsubmit = (event) => {
+      event.preventDefault();
+      if (sessionStorage.getItem("serenia_role") !== "guru") {
+        toast("Hanya akun guru yang dapat menambahkan tugas.");
+        return;
       }
+
+      const title = $("#newTaskInput").value.trim();
+      if (!title) return;
+
+      const deadline = $("#newTaskDeadline").value;
+      if (deadline && !isValidDeadline(deadline)) {
+        toast("Tanggal deadline tidak valid.");
+        return;
+      }
+
+      tasks.unshift({
+        id: String(Date.now()),
+        title,
+        done: false,
+        date: new Date().toLocaleDateString("id-ID"),
+        deadline
+      });
+      storage.set("serenia_tasks", tasks);
+      $("#newTaskInput").value = "";
+      $("#newTaskDeadline").value = "";
+      renderTasks();
+      toast("Tugas berhasil ditambahkan");
     };
-    $("#clearCompleted").onclick=()=>{
-      if(sessionStorage.getItem("serenia_role")!=="guru")return;
-      if(confirm("Hapus semua tugas yang sudah selesai?")){
-        tasks=tasks.filter(task=>!task.done);
-        storage.set("serenia_tasks",tasks);
+    $("#clearCompleted").onclick = () => {
+      if (sessionStorage.getItem("serenia_role") !== "guru") return;
+
+      if (confirm("Hapus semua tugas yang sudah selesai?")) {
+        tasks = tasks.filter((task) => !task.done);
+        storage.set("serenia_tasks", tasks);
         renderTasks();
         toast("Tugas selesai dihapus");
       }
     };
 
-    function renderCash(){
-      const income=cash.filter(item=>item.type==="income").reduce((sum,item)=>sum+Number(item.amount),0);
-      const expense=cash.filter(item=>item.type==="expense").reduce((sum,item)=>sum+Number(item.amount),0);
-      const balance=income-expense;
-      $("#dashBalance").textContent=$("#financeBalance").textContent=rupiah(balance);
-      $("#dashIncome").textContent=$("#financeIncome").textContent=rupiah(income);
-      $("#dashExpense").textContent=$("#financeExpense").textContent=rupiah(expense);
-      $("#transactionCount").textContent=`${cash.length} transaksi`;
-      $("#cashTable").innerHTML=cash.map(t=>`<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.desc)}</td><td><span class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"Pemasukan":"Pengeluaran"}</span></td><td class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"} ${rupiah(t.amount)}</td><td><button class="delete-btn" onclick="deleteCash('${t.id}')">Hapus</button></td></tr>`).join("")||'<tr><td colspan="5" style="text-align:center;color:#94a0b2;padding:30px">Belum ada transaksi</td></tr>';
+    function renderCash() {
+      const income = cash
+        .filter((item) => item.type === "income")
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+      const expense = cash
+        .filter((item) => item.type === "expense")
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+      const balance = income - expense;
+
+      $("#dashBalance").textContent = $("#financeBalance").textContent = rupiah(balance);
+      $("#dashIncome").textContent = $("#financeIncome").textContent = rupiah(income);
+      $("#dashExpense").textContent = $("#financeExpense").textContent = rupiah(expense);
+      $("#transactionCount").textContent = `${cash.length} transaksi`;
+      $("#cashTable").innerHTML = cash.map((transaction) => {
+        const typeClass = transaction.type === "income" ? "income" : "expense";
+        const typeLabel = transaction.type === "income" ? "Pemasukan" : "Pengeluaran";
+        const amountPrefix = transaction.type === "income" ? "+" : "-";
+
+        return `
+          <tr>
+            <td>${escapeHtml(transaction.date)}</td>
+            <td>${escapeHtml(transaction.desc)}</td>
+            <td><span class="${typeClass}">${typeLabel}</span></td>
+            <td class="${typeClass}">${amountPrefix} ${rupiah(transaction.amount)}</td>
+            <td>
+              <button class="delete-btn" onclick="deleteCash('${transaction.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `
+        <tr>
+          <td colspan="5" style="text-align: center; color: #94a0b2; padding: 30px">
+            Belum ada transaksi
+          </td>
+        </tr>
+      `;
     }
-    window.deleteCash=id=>{
-      if(!["guru","bendahara"].includes(sessionStorage.getItem("serenia_role")))return;
-      if(confirm("Hapus transaksi ini?")){
-        cash=cash.filter(item=>item.id!==id);
-        storage.set("serenia_cash",cash);
+
+    window.deleteCash = (id) => {
+      if (!["guru", "bendahara"].includes(sessionStorage.getItem("serenia_role"))) return;
+
+      if (confirm("Hapus transaksi ini?")) {
+        cash = cash.filter((item) => item.id !== id);
+        storage.set("serenia_cash", cash);
         renderCash();
         toast("Transaksi dihapus");
       }
     };
-    $("#financeForm").onsubmit=e=>{
-      e.preventDefault();
-      if(!["guru","bendahara"].includes(sessionStorage.getItem("serenia_role")))return;
-      const form=e.currentTarget;
-      const transaction={
-        desc:$("#cashDesc").value.trim(),
-        type:$("#cashType").value,
-        amount:Number($("#cashAmount").value),
-        date:$("#cashDate").value
+    $("#financeForm").onsubmit = (event) => {
+      event.preventDefault();
+      if (!["guru", "bendahara"].includes(sessionStorage.getItem("serenia_role"))) return;
+
+      const form = event.currentTarget;
+      const transaction = {
+        desc: $("#cashDesc").value.trim(),
+        type: $("#cashType").value,
+        amount: Number($("#cashAmount").value),
+        date: $("#cashDate").value
       };
-      if(!transaction.desc||!Number.isSafeInteger(transaction.amount)||transaction.amount<1||!transaction.date){
+
+      if (
+        !transaction.desc
+        || !Number.isSafeInteger(transaction.amount)
+        || transaction.amount < 1
+        || !transaction.date
+      ) {
         toast("Periksa keterangan, jumlah, dan tanggal transaksi.");
         return;
       }
-      cash.unshift({id:String(Date.now()),desc:transaction.desc,type:transaction.type,amount:transaction.amount,date:transaction.date});
-      storage.set("serenia_cash",cash);
+
+      cash.unshift({
+        id: String(Date.now()),
+        desc: transaction.desc,
+        type: transaction.type,
+        amount: transaction.amount,
+        date: transaction.date
+      });
+      storage.set("serenia_cash", cash);
       form.reset();
-      $("#cashDate").value=todayDateKey();
+      $("#cashDate").value = todayDateKey();
       renderCash();
       toast("Transaksi berhasil dicatat");
     };
 
-    function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-    function updateMeterTicks(){
-      const red=Number(settings.red)||100;
-      const yellow=Number(settings.yellow)||60;
-      const max=Math.max(red,100);
-      const ticks=[
-        {pos:0,value:max},
-        {pos:16.66,value:Math.round(max*.833)},
-        {pos:33.33,value:Math.round(max*.667)},
-        {pos:50,value:Math.round(max*.5)},
-        {pos:66.66,value:Math.round(max*.333)},
-        {pos:83.33,value:Math.round(max*.167)},
-        {pos:100,value:0}
-      ];
-      $(".meter-ticks").innerHTML=ticks.map(t=>`<div class="tick" style="top:${t.pos}%"><span>${t.value}</span></div>`).join("");
+    function toast(message) {
+      const element = $("#toast");
+      element.textContent = message;
+      element.classList.add("show");
+      setTimeout(() => element.classList.remove("show"), 2600);
     }
-    $("#saveSettings").onclick=()=>{
-      const yellow=Number($("#yellowThreshold").value),red=Number($("#redThreshold").value);
-      if(yellow<0||red<0||red<=yellow){$("#toast").textContent="Ambang berisik harus lebih besar dari ambang tenang.";$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),2600);return}
-      settings={sensitivity:Number($("#sensitivity").value),yellow,red};
-      localStorage.setItem("serenia_settings",JSON.stringify(settings));updateMeterTicks();toast("Pengaturan disimpan");
+
+    function updateMeterTicks() {
+      const max = Math.max(Number(settings.red) || 100, 100);
+      const ticks = [
+        { position: 0, value: max },
+        { position: 16.66, value: Math.round(max * .833) },
+        { position: 33.33, value: Math.round(max * .667) },
+        { position: 50, value: Math.round(max * .5) },
+        { position: 66.66, value: Math.round(max * .333) },
+        { position: 83.33, value: Math.round(max * .167) },
+        { position: 100, value: 0 }
+      ];
+
+      $(".meter-ticks").innerHTML = ticks.map(({ position, value }) => `
+        <div class="tick" style="top: ${position}%">
+          <span>${value}</span>
+        </div>
+      `).join("");
+    }
+    $("#saveSettings").onclick = () => {
+      const yellow = Number($("#yellowThreshold").value);
+      const red = Number($("#redThreshold").value);
+      if (yellow < 0 || red < 0 || red <= yellow) {
+        toast("Ambang berisik harus lebih besar dari ambang tenang.");
+        return;
+      }
+
+      settings = {
+        sensitivity: Number($("#sensitivity").value),
+        yellow,
+        red
+      };
+      localStorage.setItem("serenia_settings", JSON.stringify(settings));
+      updateMeterTicks();
+      toast("Pengaturan disimpan");
     };
 
-    $("#dismissDeadline").onclick=()=>closeDeadlineNotice(true);
-    $("#deleteDeadlineTask").onclick=()=>{
-      if(sessionStorage.getItem("serenia_role")!=="guru"||activeDeadlineTaskId===null){closeDeadlineNotice(false);return}
-      const taskId=activeDeadlineTaskId;
-      activeDeadlineTaskId=null;
-      activeDeadlineKey=null;
+    $("#dismissDeadline").onclick = () => closeDeadlineNotice(true);
+    $("#deleteDeadlineTask").onclick = () => {
+      if (sessionStorage.getItem("serenia_role") !== "guru" || activeDeadlineTaskId === null) {
+        closeDeadlineNotice(false);
+        return;
+      }
+
+      const taskId = activeDeadlineTaskId;
+      activeDeadlineTaskId = null;
+      activeDeadlineKey = null;
       $("#deadlineModal").classList.remove("open");
       window.deleteTask(taskId);
     };
-    $("#deadlineModal").addEventListener("click",event=>{
-      if(event.target===$("#deadlineModal"))closeDeadlineNotice(true);
+    $("#deadlineModal").addEventListener("click", (event) => {
+      if (event.target === $("#deadlineModal")) closeDeadlineNotice(true);
     });
-    document.addEventListener("keydown",event=>{
-      if(event.key==="Escape"&&$("#deadlineModal").classList.contains("open"))closeDeadlineNotice(true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && $("#deadlineModal").classList.contains("open")) {
+        closeDeadlineNotice(true);
+      }
     });
 
-    let audioContext,analyser,stream,smoothedDb=0,lastRed=false,lastRedAlert=0,animationFrame;
-    $("#micBtn").onclick=async()=>{
-      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cancelAnimationFrame(animationFrame);$("#micBtn span").textContent="Aktifkan Microphone";$("#micStatus").textContent="Microphone tidak aktif";return}
-      try{
-        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:false});
-        audioContext=new (window.AudioContext||window.webkitAudioContext)();const source=audioContext.createMediaStreamSource(stream);
-        analyser=audioContext.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.78;source.connect(analyser);
-        await audioContext.resume();$("#micBtn span").textContent="Matikan Microphone";$("#micStatus").textContent="Microphone aktif · live";measure();
-      }catch(err){$("#micStatus").textContent="Izin microphone ditolak";toast("Izinkan akses microphone pada browser")}
+    let audioContext;
+    let analyser;
+    let stream;
+    let smoothedDb = 0;
+    let lastRed = false;
+    let animationFrame;
+
+    function stopMicrophone() {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+      }
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+
+      smoothedDb = 0;
+      lastRed = false;
+      $("#micBtn span").textContent = "Aktifkan Microphone";
+      $("#micBtn").disabled = false;
+      $("#micBtn").title = "";
+      $("#micStatus").textContent = "Microphone tidak aktif";
+    }
+
+    function playHornWarning() {
+      if (!audioContext || audioContext.state !== "running") return;
+
+      const startTime = audioContext.currentTime;
+      const gain = audioContext.createGain();
+      gain.gain.setValueAtTime(.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(.12, startTime + .04);
+      gain.gain.setValueAtTime(.12, startTime + .55);
+      gain.gain.exponentialRampToValueAtTime(.0001, startTime + .9);
+      gain.connect(audioContext.destination);
+
+      [350, 440].forEach((frequency) => {
+        const oscillator = audioContext.createOscillator();
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(frequency, startTime);
+        oscillator.connect(gain);
+        oscillator.start(startTime);
+        oscillator.stop(startTime + .9);
+      });
+    }
+
+    window.addEventListener("pagehide", stopMicrophone);
+
+    $("#micBtn").onclick = async () => {
+      if (stream) {
+        if (sessionStorage.getItem("serenia_role") !== "guru") return;
+        stopMicrophone();
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false
+          },
+          video: false
+        });
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(stream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = .78;
+        source.connect(analyser);
+
+        await audioContext.resume();
+        const isStudent = sessionStorage.getItem("serenia_role") === "murid";
+        $("#micBtn span").textContent = isStudent ? "Mikrofon aktif" : "Matikan Microphone";
+        $("#micStatus").textContent = "Microphone aktif · live";
+        $("#micBtn").disabled = isStudent;
+        $("#micBtn").title = isStudent
+          ? "Mikrofon hanya dapat dimatikan oleh guru atau saat keluar."
+          : "";
+        measure();
+      } catch (error) {
+        stopMicrophone();
+        $("#micStatus").textContent = "Izin microphone ditolak";
+        toast("Izinkan akses microphone pada browser");
+      }
     };
-    function dbFromBuffer(){
-      const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);
-      let sum=0;for(let i=0;i<data.length;i++)sum+=data[i]*data[i];const rms=Math.sqrt(sum/data.length);
-      // Convert microphone RMS to an app-friendly dB scale with stable background-floor normalization.
-      const raw=20*Math.log10(Math.max(rms,0.00001));const db=Math.max(0,Math.min(100,(raw+100)*settings.sensitivity));
-      smoothedDb=smoothedDb*.58+db*.42;return smoothedDb;
+
+    function dbFromBuffer() {
+      const data = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(data);
+
+      let sum = 0;
+      for (let index = 0; index < data.length; index++) {
+        sum += data[index] * data[index];
+      }
+
+      const rms = Math.sqrt(sum / data.length);
+      const rawDb = 20 * Math.log10(Math.max(rms, .00001));
+      const db = Math.max(0, Math.min(100, (rawDb + 100) * settings.sensitivity));
+      smoothedDb = smoothedDb * .58 + db * .42;
+      return smoothedDb;
     }
-    function measure(){
-      const db=Math.round(dbFromBuffer());$("#dbValue").textContent=db;
-      const meterMax=Math.max(settings.red,settings.yellow,100);
-      $("#meterFill").style.height=Math.min(db,meterMax)/meterMax*100+"%";
-      let state="tenang",label="TENANG",cls="status-tenang";
-      if(db>=settings.red){state="ribut";label="RIBUT";cls="status-ribut"}else if(db>=settings.yellow){state="berisik";label="BERISIK";cls="status-berisik"}
-      $("#statusPill").className="status-pill "+cls;$("#statusText").textContent=label;
-      const now=Date.now();
-      if(state==="ribut"&&!lastRed&&now-lastRedAlert>12000){$("#modalDb").textContent=`Tingkat suara mencapai ${db} dB.`;$("#noiseModal").classList.add("open");lastRedAlert=now}
-      lastRed=state==="ribut";animationFrame=requestAnimationFrame(measure);
+
+    function measure() {
+      const db = Math.round(dbFromBuffer());
+      $("#dbValue").textContent = db;
+
+      const meterMax = Math.max(settings.red, settings.yellow, 100);
+      $("#meterFill").style.height = Math.min(db, meterMax) / meterMax * 100 + "%";
+
+      let state = "tenang";
+      let label = "TENANG";
+      let statusClass = "status-tenang";
+      if (db >= settings.red) {
+        state = "ribut";
+        label = "RIBUT";
+        statusClass = "status-ribut";
+      } else if (db >= settings.yellow) {
+        state = "berisik";
+        label = "BERISIK";
+        statusClass = "status-berisik";
+      }
+
+      $("#statusPill").className = "status-pill " + statusClass;
+      $("#statusText").textContent = label;
+
+      if (state === "ribut" && !lastRed) {
+        $("#modalDb").textContent = `Tingkat suara mencapai ${db} dB.`;
+        $("#noiseModal").classList.add("open");
+        playHornWarning();
+      }
+
+      lastRed = state === "ribut";
+      animationFrame = requestAnimationFrame(measure);
     }
-    $("#closeModal").onclick=()=>$("#noiseModal").classList.remove("open");
-    function restoreSession(){
-      const savedRole=sessionStorage.getItem("serenia_role");
-      const account=Object.values(accounts).find(item=>item.role===savedRole);
-      if(account){
-        updateProfile(account.role,sessionStorage.getItem("serenia_name")||account.name);
+    $("#closeModal").onclick = () => $("#noiseModal").classList.remove("open");
+
+    function restoreSession() {
+      const savedRole = sessionStorage.getItem("serenia_role");
+      const account = Object.values(accounts).find((item) => item.role === savedRole);
+      if (account) {
+        updateProfile(account.role, sessionStorage.getItem("serenia_name") || account.name);
         applyRole(account.role);
-        $("#inlineTaskForm").style.display=account.role==="guru"?"flex":"none";
+        $("#inlineTaskForm").style.display = account.role === "guru" ? "flex" : "none";
         $("#loginScreen").classList.add("hidden");
-        switchView(account.role==="murid"?"tasks":account.role==="bendahara"?"dashboard":"dashboard");
-      }else{
+        switchView("dashboard");
+      } else {
         sessionStorage.removeItem("serenia_role");
         sessionStorage.removeItem("serenia_name");
       }
+
       renderTasks();
       renderCash();
     }
